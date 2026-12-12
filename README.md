@@ -9,7 +9,7 @@ npm ci
 npm run dev
 ```
 
-Open the Vite URL shown in the terminal. Movie searches use OMDb. Sports data comes from the providers configured in `src/services/sportsApi.js` and the Formula 1 dashboard.
+Open the Vite URL shown in the terminal. Movie searches use OMDb. Football and basketball data comes from the providers configured in `src/services/sportsApi.js`. The Formula 1 race calendar and driver standings use the [Jolpica F1 API](https://github.com/jolpica/jolpica-f1/blob/main/docs/README.md).
 
 ## Checks
 

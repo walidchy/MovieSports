@@ -2,41 +2,52 @@ import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import { motion } from 'framer-motion';
 import { useSportsFavorites } from '../../hooks/useSportsFavorites';
+import ErrorMessage, { NoDataMessage } from '../common/ErrorMessage';
+import Loading from '../common/Loading';
+
+const extractRaces = (data) => data?.MRData?.RaceTable?.Races;
+
+function extractStandings(data) {
+  const lists = data?.MRData?.StandingsTable?.StandingsLists;
+  return lists?.length === 0 ? [] : lists?.[0]?.DriverStandings;
+}
+
+function useSeasonFeed(path, select) {
+  const [feed, setFeed] = useState({ data: [], status: 'loading' });
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
+
+    axios.get(`https://api.jolpi.ca/ergast/f1/${path}`, { signal, timeout: 10000 })
+      .then(({ data }) => {
+        const records = select(data);
+        if (!Array.isArray(records)) throw new Error('Unexpected Formula 1 response');
+        if (!signal.aborted) setFeed({ data: records, status: 'ready' });
+      })
+      .catch(() => {
+        if (!signal.aborted) setFeed({ data: [], status: 'error' });
+      });
+
+    return () => controller.abort();
+  }, [attempt, path, select]);
+  return {
+    ...feed,
+    retry: () => {
+      setFeed({ data: [], status: 'loading' });
+      setAttempt((previous) => previous + 1);
+    },
+  };
+}
 
 const F1Dashboard = () => {
-  const [races, setRaces] = useState([]);
-  const [driverStandings, setDriverStandings] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const calendar = useSeasonFeed('current.json', extractRaces);
+  const standings = useSeasonFeed('current/driverstandings.json', extractStandings);
   const [activeTab, setActiveTab] = useState('races');
   const { addFavorite, removeFavorite, checkIsFavorite } = useSportsFavorites();
-
-  useEffect(() => {
-    fetchF1Data();
-  }, []);
-
-  const fetchF1Data = async () => {
-    try {
-      setLoading(true);
-      setError(null);
-
-      // Fetch current season races
-      const racesResponse = await axios.get('https://api.jolpi.ca/ergast/f1/current.json');
-      const racesData = racesResponse.data.MRData.RaceTable.Races;
-
-      // Fetch current driver standings
-      const standingsResponse = await axios.get('https://api.jolpi.ca/ergast/f1/current/driverStandings.json');
-      const standingsData = standingsResponse.data.MRData.StandingsTable.StandingsLists[0].DriverStandings;
-
-      setRaces(racesData);
-      setDriverStandings(standingsData);
-    } catch (err) {
-      setError('Failed to fetch F1 data. Please try again.');
-      console.error('F1 API Error:', err);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const feed = activeTab === 'races' ? calendar : standings;
+  const season = calendar.data[0]?.season || new Date().getFullYear();
+  const upcomingRace = calendar.data.find((race) => Date.parse(`${race.date}T${race.time || '23:59:59'}`) > Date.now());
 
   const formatDate = (dateString, timeString) => {
     if (!dateString) return 'TBD';
@@ -49,16 +60,6 @@ const F1Dashboard = () => {
       hour: timeString ? '2-digit' : undefined,
       minute: timeString ? '2-digit' : undefined,
     });
-  };
-
-  const getUpcomingRace = () => {
-    const now = new Date();
-    return races.find(race => new Date(race.date) > now);
-  };
-
-  const isUpcomingRace = (race) => {
-    const upcomingRace = getUpcomingRace();
-    return upcomingRace && race.round === upcomingRace.round;
   };
 
   const handleFavoriteToggle = (race) => {
@@ -91,42 +92,6 @@ const F1Dashboard = () => {
     }
   };
 
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-black text-white flex items-center justify-center">
-        <motion.div
-          className="text-center"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-        >
-          <div className="w-16 h-16 border-4 border-red-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-xl">Loading F1 Data...</p>
-        </motion.div>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="min-h-screen bg-black text-white flex items-center justify-center">
-        <motion.div
-          className="text-center"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-        >
-          <div className="text-red-500 text-6xl mb-4">⚠️</div>
-          <p className="text-xl mb-4">{error}</p>
-          <button
-            onClick={fetchF1Data}
-            className="bg-red-600 hover:bg-red-700 px-6 py-3 rounded-lg transition-colors"
-          >
-            Retry
-          </button>
-        </motion.div>
-      </div>
-    );
-  }
-
   return (
     <div className="min-h-screen bg-black text-white">
       {/* Header */}
@@ -141,7 +106,7 @@ const F1Dashboard = () => {
             🏁 <span className="text-red-400">Formula 1</span> Dashboard
           </h1>
           <p className="text-center text-gray-300 text-lg">
-            Current Season • {new Date().getFullYear()}
+            Current Season • {season}
           </p>
         </div>
       </motion.div>
@@ -149,46 +114,56 @@ const F1Dashboard = () => {
       {/* Tab Navigation */}
       <div className="container mx-auto px-4 py-6">
         <div className="flex justify-center mb-8">
-          <div className="bg-gray-800 rounded-lg p-1 flex">
+          <div className="grid w-full max-w-md grid-cols-2 rounded-lg bg-gray-800 p-1">
             <button
               onClick={() => setActiveTab('races')}
-              className={`px-6 py-3 rounded-lg transition-all duration-300 ${
+              aria-pressed={activeTab === 'races'}
+              className={`min-h-[44px] rounded-lg px-2 py-2 text-sm transition-colors sm:text-base ${
                 activeTab === 'races'
                   ? 'bg-red-600 text-white shadow-lg'
                   : 'text-gray-400 hover:text-white'
               }`}
             >
-              🗓️ Race Calendar
+              Race Calendar
             </button>
             <button
               onClick={() => setActiveTab('standings')}
-              className={`px-6 py-3 rounded-lg transition-all duration-300 ${
+              aria-pressed={activeTab === 'standings'}
+              className={`min-h-[44px] rounded-lg px-2 py-2 text-sm transition-colors sm:text-base ${
                 activeTab === 'standings'
                   ? 'bg-red-600 text-white shadow-lg'
                   : 'text-gray-400 hover:text-white'
               }`}
             >
-              🏆 Driver Standings
+              Driver Standings
             </button>
           </div>
         </div>
 
-        {/* Race Calendar Tab */}
-        {activeTab === 'races' && (
+        {feed.status === 'loading' && <Loading text="Loading Formula 1 data…" />}
+        {feed.status === 'error' && <ErrorMessage
+          message={activeTab === 'races' ? 'The race calendar could not load.' : 'Driver standings could not load.'}
+          onRetry={feed.retry}
+        />}
+        {feed.status === 'ready' && !feed.data.length && <NoDataMessage
+          message={activeTab === 'races' ? 'No races published yet' : 'No driver standings published yet'}
+        />}
+
+        {activeTab === 'races' && calendar.data.length > 0 && (
           <motion.div
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.5 }}
           >
             <h2 className="text-3xl font-bold mb-6 text-center">
-              {new Date().getFullYear()} Race Calendar
+              {season} Race Calendar
             </h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {races.map((race, index) => (
+              {calendar.data.map((race, index) => (
                 <motion.div
                   key={race.round}
                   className={`bg-gray-900 rounded-xl p-6 border-2 transition-all duration-300 hover:scale-105 ${
-                    isUpcomingRace(race)
+                    upcomingRace === race
                       ? 'border-red-500 shadow-lg shadow-red-500/20'
                       : 'border-gray-700 hover:border-gray-600'
                   }`}
@@ -196,7 +171,7 @@ const F1Dashboard = () => {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: index * 0.1 }}
                 >
-                  {isUpcomingRace(race) && (
+                  {upcomingRace === race && (
                     <div className="bg-red-600 text-white text-xs font-bold px-3 py-1 rounded-full mb-3 inline-block animate-pulse">
                       🔥 NEXT RACE
                     </div>
@@ -300,17 +275,17 @@ const F1Dashboard = () => {
         )}
 
         {/* Driver Standings Tab */}
-        {activeTab === 'standings' && (
+        {activeTab === 'standings' && standings.data.length > 0 && (
           <motion.div
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.5 }}
           >
             <h2 className="text-3xl font-bold mb-6 text-center">
-              {new Date().getFullYear()} Driver Championship
+              {season} Driver Championship
             </h2>
             <div className="max-w-4xl mx-auto">
-              {driverStandings.map((standing, index) => (
+              {standings.data.map((standing, index) => (
                 <motion.div
                   key={standing.Driver.driverId}
                   className={`${getPositionColor(standing.position)} rounded-xl p-6 mb-4 text-white`}
@@ -319,9 +294,9 @@ const F1Dashboard = () => {
                   transition={{ delay: index * 0.1 }}
                   whileHover={{ scale: 1.02 }}
                 >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center space-x-4">
-                      <div className="text-3xl font-bold">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <div className="shrink-0 text-2xl font-bold sm:text-3xl">
                         {standing.position === '1' && '🥇'}
                         {standing.position === '2' && '🥈'}
                         {standing.position === '3' && '🥉'}
@@ -331,9 +306,9 @@ const F1Dashboard = () => {
                         <h3 className="text-xl font-bold">
                           {standing.Driver.givenName} {standing.Driver.familyName}
                         </h3>
-                        <div className="flex items-center space-x-4 text-sm opacity-90">
-                          <span>🏎️ {standing.Constructors[0].name}</span>
-                          <span>🏁 {standing.nationality}</span>
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm opacity-90">
+                          {standing.Constructors?.[0] && <span>{standing.Constructors[0].name}</span>}
+                          {standing.Driver.nationality && <span>{standing.Driver.nationality}</span>}
                           <span>🏆 {standing.wins} wins</span>
                         </div>
                       </div>
