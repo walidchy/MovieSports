@@ -5,6 +5,7 @@ const API_KEY = '00c4fc2ac0816d7876aa580cfbf8e219';
 // Create axios instances for each sport
 const footballApi = axios.create({
   baseURL: 'https://v3.football.api-sports.io',
+  timeout: 10000,
   headers: {
     'x-apisports-key': API_KEY,
     'Content-Type': 'application/json'
@@ -13,6 +14,7 @@ const footballApi = axios.create({
 
 const basketballApi = axios.create({
   baseURL: 'https://v1.basketball.api-sports.io',
+  timeout: 10000,
   headers: {
     'x-apisports-key': API_KEY,
     'Content-Type': 'application/json'
@@ -36,32 +38,20 @@ const getCurrentYear = () => {
   return new Date().getFullYear();
 };
 
-// Football Functions
-export const getFootballFixtures = async (date = getCurrentDate()) => {
+async function getSchedule(api, path, params, label) {
   try {
-    console.log('🏈 Fetching Football fixtures for date:', date);
-    const response = await footballApi.get(`/fixtures?date=${date}`);
-    console.log('🏈 Football API Response:', response.data);
-    
-    if (response.data && response.data.response && response.data.response.length > 0) {
-      const fixtures = response.data.response; // Show all fixtures
-      console.log(`🏈 Football fixtures loaded: ${fixtures.length} matches`);
-      return fixtures;
+    const { data } = await api.get(path, { params });
+    if (!Array.isArray(data?.response) || Object.keys(data.errors ?? {}).length > 0) {
+      throw new Error('Schedule unavailable');
     }
-    
-    console.log('🏈 No football fixtures found for today, using fallback date');
-    // Fallback to a different date if no fixtures today
-    const fallbackDate = '2024-12-15'; // Use a date with known fixtures
-    const fallbackResponse = await footballApi.get(`/fixtures?date=${fallbackDate}`);
-    const fallbackFixtures = fallbackResponse.data.response || [];
-    console.log(`🏈 Football fallback fixtures loaded: ${fallbackFixtures.length} matches`);
-    return fallbackFixtures;
-  } catch (error) {
-    console.error('🏈 Football API Error:', error);
-    // Return empty array on error
-    return [];
+    return data.response;
+  } catch {
+    throw new Error('Could not load ' + label + '. Please try again.');
   }
-};
+}
+
+export const getFootballFixtures = (date = getCurrentDate()) =>
+  getSchedule(footballApi, '/fixtures', { date }, 'football fixtures');
 
 export const getFootballStandings = async () => {
   try {
@@ -79,30 +69,8 @@ export const getFootballStandings = async () => {
 };
 
 // Basketball Functions
-export const getNBAGames = async (date = getCurrentDate()) => {
-  try {
-    console.log('🏀 Fetching NBA games for date:', date);
-    const response = await basketballApi.get(`/games?date=${date}`);
-    console.log('🏀 Basketball API Response:', response.data);
-    
-    if (response.data && response.data.response && response.data.response.length > 0) {
-      const games = response.data.response; // Show all games
-      console.log(`🏀 NBA games loaded: ${games.length} games`);
-      return games;
-    }
-    
-    console.log('🏀 No NBA games found for today, using fallback date');
-    // Fallback to a different date if no games today
-    const fallbackDate = '2024-12-15'; // Use a date with known games
-    const fallbackResponse = await basketballApi.get(`/games?date=${fallbackDate}`);
-    const fallbackGames = fallbackResponse.data.response || [];
-    console.log(`🏀 NBA fallback games loaded: ${fallbackGames.length} games`);
-    return fallbackGames;
-  } catch (error) {
-    console.error('🏀 Basketball API Error:', error);
-    return [];
-  }
-};
+export const getNBAGames = (date = getCurrentDate()) =>
+  getSchedule(basketballApi, '/games', { date, league: 12 }, 'NBA games');
 
 export const getNBAStandings = async () => {
   try {

@@ -19,4 +19,4 @@ npm run build
 npm run preview
 ```
 
-When hosting `dist`, serve `index.html` for app routes such as `/football` so visitors can open those links directly.
+Vercel uses `vercel.json` to serve the app when someone opens or refreshes a route such as `/football`. Configure the same fallback to `index.html` if you host `dist` elsewhere.

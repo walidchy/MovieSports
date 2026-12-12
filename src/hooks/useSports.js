@@ -12,7 +12,7 @@ import {
 export const useFootball = () => {
   const [fixtures, setFixtures] = useState([]);
   const [standings, setStandings] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
   const fetchFixtures = async () => {
@@ -23,6 +23,7 @@ export const useFootball = () => {
       const result = await getFootballFixtures();
       setFixtures(result);
     } catch (err) {
+      setFixtures([]);
       setError(err.message);
     } finally {
       setLoading(false);
@@ -60,7 +61,7 @@ export const useFootball = () => {
 export const useBasketball = () => {
   const [games, setGames] = useState([]);
   const [standings, setStandings] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
   const fetchGames = async () => {
@@ -71,6 +72,7 @@ export const useBasketball = () => {
       const result = await getNBAGames();
       setGames(result);
     } catch (err) {
+      setGames([]);
       setError(err.message);
     } finally {
       setLoading(false);
