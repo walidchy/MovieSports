@@ -1,11 +1,19 @@
 import { STORAGE_KEYS } from '../utils/constants';
 import { getEnhancedMovieDetails } from './movieApi';
 
+const pendingDetails = new Map();
+
+function saveFavorites(favorites) {
+  localStorage.setItem(STORAGE_KEYS.FAVORITES, JSON.stringify(favorites));
+  window.dispatchEvent(new Event('movie-favorites-change'));
+}
+
 // Get favorites from localStorage
 export const getFavorites = () => {
   try {
     const favorites = localStorage.getItem(STORAGE_KEYS.FAVORITES);
-    return favorites ? JSON.parse(favorites) : [];
+    const parsed = favorites ? JSON.parse(favorites) : [];
+    return Array.isArray(parsed) ? parsed : [];
   } catch (error) {
     console.error('Error getting favorites:', error);
     return [];
@@ -16,31 +24,23 @@ export const getFavorites = () => {
 export const addToFavorites = async (movie) => {
   try {
     const favorites = getFavorites();
-    const isAlreadyFavorite = favorites.some(fav => fav.imdbID === movie.imdbID);
-    
-    if (!isAlreadyFavorite) {
-      // Try to get enhanced movie details if we don't have them
-      let movieToAdd = movie;
-      
-      // Check if movie has essential data for statistics
-      const hasEssentialData = movie.imdbRating && movie.Runtime && movie.Genre;
-      
-      if (!hasEssentialData) {
-        try {
-          console.log('🎬 Fetching enhanced details for favorites:', movie.Title);
-          movieToAdd = await getEnhancedMovieDetails(movie.imdbID);
-        } catch (error) {
-          console.warn('Could not fetch enhanced details, using basic movie data:', error);
-          // Use the original movie data as fallback
-        }
+    const { imdbID } = movie;
+    if (favorites.some((favorite) => favorite.imdbID === imdbID)) return favorites;
+
+    saveFavorites([...favorites, movie]);
+    if (movie.imdbRating && movie.Runtime && movie.Genre) return getFavorites();
+
+    const request = getEnhancedMovieDetails(imdbID);
+    pendingDetails.set(imdbID, request);
+    try {
+      const details = await request;
+      if (pendingDetails.get(imdbID) === request) {
+        saveFavorites(getFavorites().map((favorite) => favorite.imdbID === imdbID ? details : favorite));
       }
-      
-      const updatedFavorites = [...favorites, movieToAdd];
-      localStorage.setItem(STORAGE_KEYS.FAVORITES, JSON.stringify(updatedFavorites));
-      return updatedFavorites;
+    } finally {
+      if (pendingDetails.get(imdbID) === request) pendingDetails.delete(imdbID);
     }
-    
-    return favorites;
+    return getFavorites();
   } catch (error) {
     console.error('Error adding to favorites:', error);
     return getFavorites();
@@ -51,8 +51,9 @@ export const addToFavorites = async (movie) => {
 export const removeFromFavorites = (imdbID) => {
   try {
     const favorites = getFavorites();
+    pendingDetails.delete(imdbID);
     const updatedFavorites = favorites.filter(movie => movie.imdbID !== imdbID);
-    localStorage.setItem(STORAGE_KEYS.FAVORITES, JSON.stringify(updatedFavorites));
+    saveFavorites(updatedFavorites);
     return updatedFavorites;
   } catch (error) {
     console.error('Error removing from favorites:', error);
@@ -75,6 +76,8 @@ export const isFavorite = (imdbID) => {
 export const clearFavorites = () => {
   try {
     localStorage.removeItem(STORAGE_KEYS.FAVORITES);
+    pendingDetails.clear();
+    window.dispatchEvent(new Event('movie-favorites-change'));
     return [];
   } catch (error) {
     console.error('Error clearing favorites:', error);

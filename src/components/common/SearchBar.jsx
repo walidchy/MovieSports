@@ -1,30 +1,34 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const SearchBar = ({ 
   onSearch, 
   placeholder = 'Search movies...', 
   className = '',
+  value,
+  onChange,
   autoFocus = false 
 }) => {
-  const [query, setQuery] = useState('');
+  const [localQuery, setLocalQuery] = useState('');
   const [isFocused, setIsFocused] = useState(false);
+  const input = useRef(null);
+  const search = useRef(onSearch);
+  const query = value ?? localQuery;
+  const setQuery = onChange ?? setLocalQuery;
 
   useEffect(() => {
-    const delayedSearch = setTimeout(() => {
-      if (query.trim()) {
-        onSearch(query);
-      } else {
-        onSearch('');
-      }
-    }, 300);
+    search.current = onSearch;
+  }, [onSearch]);
+
+  useEffect(() => {
+    const delayedSearch = setTimeout(() => search.current(query.trim()), query.trim() ? 300 : 0);
 
     return () => clearTimeout(delayedSearch);
-  }, [query, onSearch]);
+  }, [query]);
 
   const handleClear = () => {
     setQuery('');
-    onSearch('');
+    input.current?.focus();
   };
 
   return (
@@ -53,7 +57,9 @@ const SearchBar = ({
 
         {/* Input Field */}
         <motion.input
-          type="text"
+          ref={input}
+          type="search"
+          aria-label={placeholder}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onFocus={() => setIsFocused(true)}
@@ -68,13 +74,14 @@ const SearchBar = ({
             transition-all duration-300
             ${isFocused ? 'bg-gray-750' : ''}
           `}
-          whileFocus={{ scale: 1.02 }}
         />
 
         {/* Clear Button */}
         <AnimatePresence>
           {query && (
             <motion.button
+              type="button"
+              aria-label="Clear search"
               onClick={handleClear}
               className="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-white transition-colors duration-200"
               initial={{ opacity: 0, scale: 0 }}

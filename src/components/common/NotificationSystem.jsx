@@ -1,10 +1,14 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const NotificationSystem = () => {
   const [notifications, setNotifications] = useState([]);
 
-  const addNotification = (notification) => {
+  const removeNotification = useCallback((id) => {
+    setNotifications(prev => prev.filter(notif => notif.id !== id));
+  }, []);
+
+  const addNotification = useCallback((notification) => {
     const id = Date.now();
     const newNotification = { ...notification, id };
     setNotifications(prev => [...prev, newNotification]);
@@ -13,11 +17,7 @@ const NotificationSystem = () => {
     setTimeout(() => {
       removeNotification(id);
     }, 5000);
-  };
-
-  const removeNotification = (id) => {
-    setNotifications(prev => prev.filter(notif => notif.id !== id));
-  };
+  }, [removeNotification]);
 
   // Simulate live notifications
   useEffect(() => {
@@ -59,7 +59,7 @@ const NotificationSystem = () => {
     }, 3000);
 
     return () => clearInterval(interval);
-  }, []);
+  }, [addNotification]);
 
   return (
     <div className="fixed top-20 right-4 z-50 space-y-2 max-w-sm">

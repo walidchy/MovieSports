@@ -8,15 +8,17 @@ import {
 } from '../services/localStorage';
 
 export const useFavorites = () => {
-  const [favorites, setFavorites] = useState([]);
+  const [favorites, setFavorites] = useState(getFavorites);
   const [loading, setLoading] = useState(false);
 
-  // Load favorites on mount
   useEffect(() => {
-    setLoading(true);
-    const savedFavorites = getFavorites();
-    setFavorites(savedFavorites);
-    setLoading(false);
+    const sync = () => setFavorites(getFavorites());
+    window.addEventListener('movie-favorites-change', sync);
+    window.addEventListener('storage', sync);
+    return () => {
+      window.removeEventListener('movie-favorites-change', sync);
+      window.removeEventListener('storage', sync);
+    };
   }, []);
 
   const addFavorite = async (movie) => {

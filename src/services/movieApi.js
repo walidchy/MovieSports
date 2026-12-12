@@ -3,25 +3,33 @@ import { API_KEYS, API_URLS } from '../utils/constants';
 
 const movieApi = axios.create({
   baseURL: API_URLS.OMDB,
+  timeout: 10000,
   params: {
     apikey: API_KEYS.OMDB
   }
 });
 
 // Search movies by title
-export const searchMovies = async (query, page = 1) => {
+export const searchMovies = async (query, page = 1, signal) => {
+  let response;
   try {
-    const response = await movieApi.get('/', {
+    response = await movieApi.get('/', {
+      signal,
       params: {
         s: query,
         page,
         type: 'movie'
       }
     });
-    return response.data;
   } catch (error) {
-    throw new Error('Failed to search movies');
+    if (error.response?.data?.Error) throw new Error(error.response.data.Error);
+    throw new Error('Could not reach the movie service. Please try again.');
   }
+  const { data } = response;
+  if (data.Response === 'False' && data.Error !== 'Movie not found!' && data.Error !== 'Too many results.') {
+    throw new Error(data.Error || 'The movie service returned an error.');
+  }
+  return data;
 };
 
 // Get movie details by ID
@@ -73,7 +81,7 @@ export const getEnhancedMovieDetails = async (imdbID) => {
 };
 
 // Get movies by category (using popular search terms)
-export const getMoviesByCategory = async (category, page = 1) => {
+export const getMoviesByCategory = async (category, page = 1, signal) => {
   const categorySearchTerms = {
     trending: ['avengers', 'batman', 'spider', 'star wars', 'marvel'],
     top_rated: ['godfather', 'shawshank', 'dark knight', 'pulp fiction', 'inception'],
@@ -82,50 +90,16 @@ export const getMoviesByCategory = async (category, page = 1) => {
     horror: ['horror', 'conjuring', 'halloween', 'friday 13th', 'nightmare elm']
   };
 
-  try {
-    const searchTerms = categorySearchTerms[category] || ['movie'];
-    const randomTerm = searchTerms[Math.floor(Math.random() * searchTerms.length)];
-    
-    const response = await movieApi.get('/', {
-      params: {
-        s: randomTerm,
-        page,
-        type: 'movie'
-      }
-    });
-    
-    return response.data;
-  } catch (error) {
-    throw new Error(`Failed to get ${category} movies`);
-  }
+  const searchTerms = categorySearchTerms[category] || ['movie'];
+  const randomTerm = searchTerms[Math.floor(Math.random() * searchTerms.length)];
+  return searchMovies(randomTerm, page, signal);
 };
 
 // Get popular movies (trending)
-export const getTrendingMovies = async () => {
-  try {
-    const searches = ['2023', '2022', '2021', 'marvel', 'action'];
-    const promises = searches.map(term => 
-      movieApi.get('/', {
-        params: {
-          s: term,
-          type: 'movie',
-          y: '2020'
-        }
-      })
-    );
-    
-    const responses = await Promise.all(promises);
-    const allMovies = responses.flatMap(response => 
-      response.data.Search || []
-    );
-    
-    // Remove duplicates and return first 20
-    const uniqueMovies = allMovies.filter((movie, index, self) => 
-      index === self.findIndex(m => m.imdbID === movie.imdbID)
-    ).slice(0, 20);
-    
-    return { Search: uniqueMovies, totalResults: uniqueMovies.length };
-  } catch (error) {
-    throw new Error('Failed to get trending movies');
-  }
+export const getTrendingMovies = async (signal) => {
+  const searches = ['avengers', 'batman', 'star wars'];
+  const results = await Promise.all(searches.map((term) => searchMovies(term, 1, signal)));
+  const movies = results.flatMap(({ Search = [] }) => Search);
+  const uniqueMovies = [...new Map(movies.map((movie) => [movie.imdbID, movie])).values()].slice(0, 20);
+  return { Search: uniqueMovies, totalResults: uniqueMovies.length };
 };

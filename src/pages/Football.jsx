@@ -2,12 +2,13 @@ import React, { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { useFootball } from '../hooks/useSports';
 import FootballCard from '../components/sports/FootballCard';
-import Loading, { SkeletonCard } from '../components/common/Loading';
+import { SkeletonCard } from '../components/common/Loading';
 import ErrorMessage, { NoDataMessage } from '../components/common/ErrorMessage';
 import SearchBar from '../components/common/SearchBar';
 
 const Football = () => {
   const { fixtures, loading, error, fetchFixtures } = useFootball();
+  const [searchText, setSearchText] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 16;
@@ -30,7 +31,6 @@ const Football = () => {
   const totalPages = Math.ceil(filteredFixtures.length / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
   const endIndex = startIndex + itemsPerPage;
-  const currentFixtures = filteredFixtures.slice(startIndex, endIndex);
 
   // Identify hot/famous games (live games, big leagues, high-profile teams)
   const getGamePriority = (fixture) => {
@@ -111,6 +111,8 @@ const Football = () => {
             transition={{ duration: 0.6, delay: 0.4 }}
           >
             <SearchBar
+              value={searchText}
+              onChange={setSearchText}
               onSearch={handleSearch}
               placeholder="Search teams, leagues, venues, or cities..."
               className="w-full"
@@ -132,14 +134,14 @@ const Football = () => {
             <h2 className="text-2xl md:text-3xl font-bold mb-2">
               {searchQuery ? 'Search Results' : "Today's Fixtures"}
             </h2>
-            <div className="flex items-center space-x-4 text-gray-400">
+            <div className="flex flex-wrap items-center gap-3 text-gray-400">
               <span>
                 {filteredFixtures.length} match{filteredFixtures.length !== 1 ? 'es' : ''} 
                 {searchQuery ? ` found for "${searchQuery}"` : ' available'}
               </span>
               {searchQuery && (
                 <motion.button
-                  onClick={() => handleSearch('')}
+                  onClick={() => setSearchText('')}
                   className="text-green-400 hover:text-green-300 transition-colors text-sm flex items-center space-x-1"
                   whileHover={{ scale: 1.05 }}
                 >
@@ -150,7 +152,7 @@ const Football = () => {
             </div>
           </div>
 
-          <div className="flex items-center space-x-4">
+          <div className="flex flex-wrap items-center gap-3">
             {/* Live indicator */}
             <div className="flex items-center space-x-2 bg-green-600/20 border border-green-600/30 rounded-lg px-3 py-2">
               <motion.div
@@ -254,7 +256,7 @@ const Football = () => {
             {/* Pagination */}
             {totalPages > 1 && (
               <motion.div
-                className="flex items-center justify-center space-x-2 mt-8"
+                className="mt-8 flex flex-wrap items-center justify-center gap-2"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: 0.3 }}

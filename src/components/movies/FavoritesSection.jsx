@@ -2,13 +2,11 @@ import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useFavorites } from '../../hooks/useFavorites';
 import MovieCard from './MovieCard';
-import { NoDataMessage } from '../common/ErrorMessage';
 import Loading from '../common/Loading';
 
 const FavoritesSection = () => {
   const { favorites, loading, clearAllFavorites } = useFavorites();
   const [sortBy, setSortBy] = useState('dateAdded'); // dateAdded, title, year, rating
-  const [filterBy, setFilterBy] = useState('all'); // all, decade, genre
   const [viewMode, setViewMode] = useState('grid'); // grid, list
 
   const handleClearAll = () => {
@@ -327,7 +325,7 @@ const FavoritesSection = () => {
               <motion.div
                 className={
                   viewMode === 'grid'
-                    ? "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6 mb-12"
+                    ? "mb-12 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-6 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6"
                     : "space-y-4 mb-12"
                 }
                 layout
@@ -350,7 +348,7 @@ const FavoritesSection = () => {
               {/* Statistics Section */}
               {stats && (
                 <motion.div
-                  className="bg-gradient-to-r from-gray-900 to-gray-800 rounded-xl p-8 border border-gray-700"
+                  className="rounded-xl border border-gray-700 bg-gradient-to-r from-gray-900 to-gray-800 p-4 sm:p-8"
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.5, delay: 0.3 }}

@@ -2,13 +2,14 @@ import React, { useState, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { useBasketball } from '../hooks/useSports';
 import BasketballCard from '../components/sports/BasketballCard';
-import Loading, { SkeletonCard } from '../components/common/Loading';
+import { SkeletonCard } from '../components/common/Loading';
 import ErrorMessage, { NoDataMessage } from '../components/common/ErrorMessage';
 import SearchBar from '../components/common/SearchBar';
 
 const Basketball = () => {
   const { games, loading, error, fetchGames } = useBasketball();
   const [searchQuery, setSearchQuery] = useState('');
+  const [searchText, setSearchText] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 16;
 
@@ -116,6 +117,8 @@ const Basketball = () => {
             transition={{ duration: 0.6, delay: 0.4 }}
           >
             <SearchBar
+              value={searchText}
+              onChange={setSearchText}
               onSearch={handleSearch}
               placeholder="Search teams, arenas, cities, or states..."
               className="w-full"
@@ -137,14 +140,14 @@ const Basketball = () => {
             <h2 className="text-2xl md:text-3xl font-bold mb-2">
               {searchQuery ? 'Search Results' : "Today's NBA Games"}
             </h2>
-            <div className="flex items-center space-x-4 text-gray-400">
+            <div className="flex flex-wrap items-center gap-3 text-gray-400">
               <span>
                 {filteredGames.length} game{filteredGames.length !== 1 ? 's' : ''} 
                 {searchQuery ? ` found for "${searchQuery}"` : ' available'}
               </span>
               {searchQuery && (
                 <motion.button
-                  onClick={() => handleSearch('')}
+                  onClick={() => setSearchText('')}
                   className="text-orange-400 hover:text-orange-300 transition-colors text-sm flex items-center space-x-1"
                   whileHover={{ scale: 1.05 }}
                 >
@@ -155,7 +158,7 @@ const Basketball = () => {
             </div>
           </div>
 
-          <div className="flex items-center space-x-4">
+          <div className="flex flex-wrap items-center gap-3">
             {/* Live indicator */}
             <div className="flex items-center space-x-2 bg-orange-600/20 border border-orange-600/30 rounded-lg px-3 py-2">
               <motion.div
@@ -264,7 +267,7 @@ const Basketball = () => {
             {/* Pagination */}
             {totalPages > 1 && (
               <motion.div
-                className="flex items-center justify-center space-x-2 mt-8"
+                className="mt-8 flex flex-wrap items-center justify-center gap-2"
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: 0.3 }}

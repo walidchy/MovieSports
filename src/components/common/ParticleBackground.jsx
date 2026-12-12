@@ -1,5 +1,4 @@
 import React, { useEffect, useRef } from 'react';
-import { motion } from 'framer-motion';
 
 const ParticleBackground = () => {
   const canvasRef = useRef(null);
@@ -50,7 +49,7 @@ const ParticleBackground = () => {
       draw() {
         ctx.beginPath();
         ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
-        ctx.fillStyle = this.color.replace(/[\d\.]+\)$/g, `${this.opacity})`);
+        ctx.fillStyle = this.color.replace(/[\d.]+\)$/g, `${this.opacity})`);
         ctx.fill();
       }
     }
