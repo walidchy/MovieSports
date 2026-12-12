@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import MovieCard from './MovieCard';
 import { SkeletonCard } from '../common/Loading';
@@ -6,7 +6,17 @@ import { SkeletonCard } from '../common/Loading';
 const MovieRow = ({ title, movies, loading, onLoadMore }) => {
   const scrollRef = useRef(null);
   const [showLeftArrow, setShowLeftArrow] = useState(false);
-  const [showRightArrow, setShowRightArrow] = useState(true);
+  const [showRightArrow, setShowRightArrow] = useState(false);
+
+  useEffect(() => {
+    const container = scrollRef.current;
+    const observer = new ResizeObserver(() => {
+      setShowLeftArrow(container.scrollLeft > 1);
+      setShowRightArrow(container.scrollLeft + container.clientWidth < container.scrollWidth - 1);
+    });
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [movies, loading]);
 
   const scroll = (direction) => {
     const container = scrollRef.current;
@@ -57,6 +67,7 @@ const MovieRow = ({ title, movies, loading, onLoadMore }) => {
           {showLeftArrow && (
             <motion.button
               onClick={() => scroll('left')}
+              aria-label={`Scroll ${title} left`}
               className="absolute left-2 top-1/2 transform -translate-y-1/2 z-10 bg-black bg-opacity-70 text-white p-3 rounded-full hover:bg-opacity-90 transition-all duration-200"
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
@@ -76,6 +87,7 @@ const MovieRow = ({ title, movies, loading, onLoadMore }) => {
           {showRightArrow && (
             <motion.button
               onClick={() => scroll('right')}
+              aria-label={`Scroll ${title} right`}
               className="absolute right-2 top-1/2 transform -translate-y-1/2 z-10 bg-black bg-opacity-70 text-white p-3 rounded-full hover:bg-opacity-90 transition-all duration-200"
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
@@ -93,7 +105,7 @@ const MovieRow = ({ title, movies, loading, onLoadMore }) => {
         {/* Movies Scroll Container */}
         <motion.div
           ref={scrollRef}
-          className="flex space-x-4 overflow-x-auto hide-scrollbar px-4 md:px-8 py-2"
+          className="flex snap-x gap-3 overflow-x-auto px-4 py-2 sm:gap-4 md:px-8"
           onScroll={handleScroll}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -107,11 +119,9 @@ const MovieRow = ({ title, movies, loading, onLoadMore }) => {
           ) : movies && movies.length > 0 ? (
             // Movie Cards
             movies.map((movie, index) => (
-              <MovieCard
-                key={`${movie.imdbID}-${index}`}
-                movie={movie}
-                index={index}
-              />
+              <div key={`${movie.imdbID}-${index}`} className="w-32 shrink-0 snap-start sm:w-40">
+                <MovieCard movie={movie} />
+              </div>
             ))
           ) : !loading ? (
             // No Movies Message

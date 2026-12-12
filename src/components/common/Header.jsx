@@ -1,60 +1,69 @@
-import React from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import React, { useEffect, useRef, useState } from 'react';
+import { Link, NavLink, useLocation } from 'react-router-dom';
 import Logo from './Logo';
 
-const Header = () => {
-  const location = useLocation();
+const navigation = [
+  ['/', 'Movies'],
+  ['/football', 'Football'],
+  ['/basketball', 'Basketball'],
+  ['/formula1', 'Formula 1'],
+  ['/favorites', 'Movie Favorites'],
+  ['/sports-favorites', 'Sports Favorites'],
+];
 
-  const navItems = [
-    { path: '/', label: '🎬 Movies', icon: '🎬' },
-    { path: '/football', label: '⚽ Football', icon: '⚽' },
-    { path: '/basketball', label: '🏀 Basketball', icon: '🏀' },
-    { path: '/formula1', label: '🏁 Formula 1', icon: '🏁' },
-    { path: '/favorites', label: '❤️ Movie Favorites', icon: '❤️' },
-    { path: '/sports-favorites', label: '🏆 Sports Favorites', icon: '🏆' }
-  ];
+export default function Header() {
+  const [open, setOpen] = useState(false);
+  const toggle = useRef(null);
+  const { pathname } = useLocation();
+
+  useEffect(() => setOpen(false), [pathname]);
 
   return (
-    <motion.header 
-      className="bg-black bg-opacity-95 backdrop-blur-sm sticky top-0 z-50 border-b border-gray-800"
-      initial={{ y: -100 }}
-      animate={{ y: 0 }}
-      transition={{ duration: 0.5 }}
+    <header
+      className="sticky top-0 z-40 border-b border-white/10 bg-black/95 backdrop-blur"
+      onKeyDown={(event) => {
+        if (event.key === 'Escape' && open) {
+          setOpen(false);
+          toggle.current?.focus();
+        }
+      }}
     >
-      <div className="container mx-auto px-4 py-4">
-        <div className="flex items-center justify-between">
-          {/* Logo */}
-          <Link to="/">
-            <Logo size="medium" showText={true} />
-          </Link>
-
-          {/* Navigation - Always visible */}
-          <nav className="flex items-center space-x-4 md:space-x-8">
-            {navItems.map((item) => (
-              <motion.div
-                key={item.path}
-                whileHover={{ scale: 1.1 }}
-                whileTap={{ scale: 0.95 }}
-              >
-                <Link
-                  to={item.path}
-                  className={`flex items-center space-x-1 md:space-x-2 px-2 md:px-3 py-2 rounded-lg transition-all duration-300 ${
-                    location.pathname === item.path
-                      ? 'bg-red-600 text-white'
-                      : 'text-gray-300 hover:text-white hover:bg-gray-800'
-                  }`}
-                >
-                  <span className="text-sm md:text-lg">{item.icon}</span>
-                  <span className="font-medium text-xs md:text-base hidden sm:block">{item.label.split(' ')[1]}</span>
-                </Link>
-              </motion.div>
-            ))}
-          </nav>
-        </div>
+      <div className="container mx-auto flex flex-wrap items-center justify-between gap-x-4 px-4 py-3">
+        <Link to="/" aria-label="MovieSports home" className="rounded-lg">
+          <Logo size="small" />
+        </Link>
+        <button
+          ref={toggle}
+          type="button"
+          className="min-h-[44px] rounded-lg border border-white/15 px-4 text-sm font-semibold lg:hidden"
+          aria-expanded={open}
+          aria-controls="main-navigation"
+          onClick={() => setOpen(!open)}
+        >
+          {open ? 'Close' : 'Menu'}
+        </button>
+        <nav
+          id="main-navigation"
+          aria-label="Main navigation"
+          className={`${open ? 'grid' : 'hidden'} max-h-[65dvh] w-full gap-1 overflow-y-auto pt-3 sm:grid-cols-2 lg:flex lg:max-h-none lg:w-auto lg:items-center lg:overflow-visible lg:pt-0`}
+        >
+          {navigation.map(([path, label]) => (
+            <NavLink
+              end
+              key={path}
+              to={path}
+              onClick={() => setOpen(false)}
+              className={({ isActive }) =>
+                `flex min-h-[44px] items-center rounded-lg px-3 text-sm font-medium ${isActive
+                  ? 'bg-red-700 text-white'
+                  : 'text-gray-300 hover:bg-white/10 hover:text-white'}`
+              }
+            >
+              {label}
+            </NavLink>
+          ))}
+        </nav>
       </div>
-    </motion.header>
+    </header>
   );
-};
-
-export default Header;
+}

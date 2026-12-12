@@ -1,111 +1,74 @@
-import { useState, useEffect, useCallback } from 'react';
-import { searchMovies, getMoviesByCategory, getTrendingMovies, getMovieDetails } from '../services/movieApi';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { getMoviesByCategory, getTrendingMovies, searchMovies } from '../services/movieApi';
+import { MOVIE_CATEGORIES } from '../utils/constants';
 
-export const useMovies = () => {
+export function useMovies() {
   const [movies, setMovies] = useState({});
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+  const [failures, setFailures] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [attempt, setAttempt] = useState(0);
 
-  const fetchMoviesByCategory = useCallback(async (category) => {
-    setLoading(true);
-    setError(null);
-    
-    try {
-      let result;
-      if (category === 'trending') {
-        result = await getTrendingMovies();
-      } else {
-        result = await getMoviesByCategory(category);
+  useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
+
+    Promise.all(MOVIE_CATEGORIES.map(async ({ id }) => {
+      try {
+        const result = id === 'trending'
+          ? await getTrendingMovies(signal)
+          : await getMoviesByCategory(id, 1, signal);
+        if (!signal.aborted) setMovies((previous) => ({ ...previous, [id]: result.Search || [] }));
+      } catch (error) {
+        if (!signal.aborted) setFailures((previous) => [...previous, error]);
       }
-      
-      setMovies(prev => ({
-        ...prev,
-        [category]: result.Search || []
-      }));
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+    })).then(() => {
+      if (!signal.aborted) setLoading(false);
+    });
 
-  const searchMoviesByQuery = async (query) => {
-    if (!query.trim()) return;
-    
+    return () => controller.abort();
+  }, [attempt]);
+
+  function retry() {
+    setFailures([]);
     setLoading(true);
-    setError(null);
-    
-    try {
-      const result = await searchMovies(query);
-      return result.Search || [];
-    } catch (err) {
-      setError(err.message);
-      return [];
-    } finally {
-      setLoading(false);
-    }
-  };
+    setAttempt((previous) => previous + 1);
+  }
 
-  const fetchMovieDetails = async (imdbID) => {
-    setLoading(true);
-    setError(null);
-    
-    try {
-      const result = await getMovieDetails(imdbID);
-      return result;
-    } catch (err) {
-      setError(err.message);
-      return null;
-    } finally {
-      setLoading(false);
-    }
-  };
+  return { movies, failures, loading, retry };
+}
 
-  return {
-    movies,
-    loading,
-    error,
-    fetchMoviesByCategory,
-    searchMoviesByQuery,
-    fetchMovieDetails
-  };
-};
-
-export const useMovieSearch = () => {
+export function useMovieSearch() {
   const [searchResults, setSearchResults] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const request = useRef(null);
 
-  const search = async (query) => {
-    if (!query.trim()) {
-      setSearchResults([]);
-      return;
-    }
+  useEffect(() => () => request.current?.abort(), []);
 
-    setLoading(true);
-    setError(null);
-
-    try {
-      const result = await searchMovies(query);
-      setSearchResults(result.Search || []);
-    } catch (err) {
-      setError(err.message);
-      setSearchResults([]);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const clearSearch = () => {
+  const clearSearch = useCallback(() => {
+    request.current?.abort();
     setSearchResults([]);
     setError(null);
-  };
+    setLoading(false);
+  }, []);
 
-  return {
-    searchResults,
-    loading,
-    error,
-    search,
-    clearSearch
-  };
-};
+  const search = useCallback(async (query) => {
+    request.current?.abort();
+    request.current = new AbortController();
+    const { signal } = request.current;
+    setLoading(true);
+    setError(null);
+    setSearchResults([]);
+
+    try {
+      const result = await searchMovies(query, 1, signal);
+      if (!signal.aborted) setSearchResults(result.Search || []);
+    } catch (error) {
+      if (!signal.aborted) setError(error.message);
+    } finally {
+      if (!signal.aborted) setLoading(false);
+    }
+  }, []);
+
+  return { searchResults, loading, error, search, clearSearch };
+}

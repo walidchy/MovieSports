@@ -21,7 +21,6 @@ body {
   font-family: 'Helvetica Neue', Arial, sans-serif;
   background-color: var(--netflix-black);
   color: white;
-  overflow-x: hidden;
 }
 
 /* Custom scrollbar */
@@ -68,11 +67,6 @@ body {
   background: var(--netflix-light-gray);
 }
 
-/* Smooth transitions */
-* {
-  transition: all 0.3s ease;
-}
-
 /* Hide scrollbar for horizontal scroll containers */
 .hide-scrollbar {
   -ms-overflow-style: none;
@@ -114,11 +108,16 @@ body {
 
 /* Enhanced focus styles */
 button:focus-visible,
+a:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
   outline: 2px solid #ef4444;
   outline-offset: 2px;
+}
+
+input[type="search"]::-webkit-search-cancel-button {
+  appearance: none;
 }
 
 /* Movie card hover effects */

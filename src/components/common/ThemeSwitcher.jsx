@@ -1,11 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 
-const ThemeSwitcher = () => {
-  const [currentTheme, setCurrentTheme] = useState('dark');
-  const [isOpen, setIsOpen] = useState(false);
-
-  const themes = [
+const themes = [
     {
       name: 'dark',
       label: 'Dark Mode',
@@ -46,7 +42,11 @@ const ThemeSwitcher = () => {
         text: 'text-blue-100'
       }
     }
-  ];
+];
+
+const ThemeSwitcher = () => {
+  const [currentTheme, setCurrentTheme] = useState('dark');
+  const [isOpen, setIsOpen] = useState(false);
 
   const applyTheme = (theme) => {
     const root = document.documentElement;

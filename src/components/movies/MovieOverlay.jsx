@@ -1,25 +1,44 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { createPortal } from 'react-dom';
 import { useFavorites } from '../../hooks/useFavorites';
 
 const MovieOverlay = ({ movie, onClose }) => {
   const { favorites, addFavorite, removeFavorite } = useFavorites();
   const isFavorite = favorites.some(fav => fav.imdbID === movie.imdbID);
+  const dialog = useRef(null);
+  const closeButton = useRef(null);
 
-  // Handle escape key press
   useEffect(() => {
-    const handleEscape = (e) => {
-      if (e.key === 'Escape') {
+    const trigger = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+    closeButton.current?.focus();
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
         onClose();
+      } else if (event.key === 'Tab') {
+        const elements = dialog.current?.querySelectorAll('button:not([disabled]), a[href]');
+        if (!elements?.length) return;
+        const first = elements[0];
+        const last = elements[elements.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
       }
     };
 
-    document.addEventListener('keydown', handleEscape);
-    document.body.style.overflow = 'hidden'; // Prevent background scroll
+    document.addEventListener('keydown', handleKeyDown);
+    document.body.style.overflow = 'hidden';
 
     return () => {
-      document.removeEventListener('keydown', handleEscape);
-      document.body.style.overflow = 'unset';
+      document.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = previousOverflow;
+      trigger?.focus();
     };
   }, [onClose]);
 
@@ -114,7 +133,7 @@ const MovieOverlay = ({ movie, onClose }) => {
     visible: { opacity: 1, y: 0 }
   };
 
-  return (
+  return createPortal(
     <AnimatePresence>
       <motion.div
         className="fixed inset-0 bg-black/95 backdrop-blur-sm flex items-center justify-center z-50 p-4"
@@ -125,7 +144,11 @@ const MovieOverlay = ({ movie, onClose }) => {
         onClick={onClose}
       >
         <motion.div
-          className="bg-gray-900 rounded-2xl max-w-6xl w-full max-h-[95vh] overflow-hidden shadow-2xl border border-gray-700"
+          role="dialog"
+          ref={dialog}
+          aria-modal="true"
+          aria-label={movie.Title}
+          className="bg-gray-900 rounded-2xl max-w-6xl w-full max-h-[calc(100dvh-2rem)] overflow-hidden shadow-2xl border border-gray-700"
           variants={modalVariants}
           initial="hidden"
           animate="visible"
@@ -136,6 +159,7 @@ const MovieOverlay = ({ movie, onClose }) => {
           {/* Header with Close Button */}
           <div className="relative">
             <motion.button
+              ref={closeButton}
               onClick={onClose}
               className="absolute top-4 right-4 z-20 bg-black/60 hover:bg-black/80 text-white p-3 rounded-full transition-all duration-200 backdrop-blur-sm"
               whileHover={{ scale: 1.1, rotate: 90 }}
@@ -149,7 +173,7 @@ const MovieOverlay = ({ movie, onClose }) => {
           </div>
 
           {/* Scrollable Content */}
-          <div className="overflow-y-auto max-h-[95vh] custom-scrollbar">
+          <div className="overflow-y-auto max-h-[calc(100dvh-2rem)] custom-scrollbar">
             <motion.div
               variants={contentVariants}
               initial="hidden"
@@ -447,7 +471,8 @@ const MovieOverlay = ({ movie, onClose }) => {
           </div>
         </motion.div>
       </motion.div>
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 };
 
