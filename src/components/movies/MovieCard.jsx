@@ -4,7 +4,7 @@ import useMovieDetails from '../../hooks/useMovieDetails';
 import MovieOverlay from './MovieOverlay';
 
 export default function MovieCard({ movie }) {
-  const [posterFailed, setPosterFailed] = useState(false);
+  const [failedPoster, setFailedPoster] = useState(null);
   const { favorites, addFavorite, removeFavorite } = useFavorites();
   const { details, loading, openDetails, closeDetails } = useMovieDetails();
   const saved = favorites.some(({ imdbID }) => imdbID === movie.imdbID);
@@ -18,25 +18,20 @@ export default function MovieCard({ movie }) {
         aria-busy={loading}
         aria-disabled={loading}
         onClick={() => openDetails(movie)}
-        className="group block w-full rounded-xl text-left focus-visible:outline-offset-[-3px]"
+        className="film-card-open"
       >
-        {movie.Poster && movie.Poster !== 'N/A' && !posterFailed ? (
-          <img
-            src={movie.Poster}
-            alt=""
-            loading="lazy"
-            onError={() => setPosterFailed(true)}
-            className="aspect-[2/3] w-full object-cover group-hover:opacity-90"
-          />
-        ) : (
-          <span className="grid aspect-[2/3] place-items-center bg-gray-800 px-2 text-center text-sm text-gray-300">Poster unavailable</span>
-        )}
-        <div className="px-3 py-3">
+        <span className="film-card-art">
+          {movie.Poster && movie.Poster !== 'N/A' && movie.Poster !== failedPoster ? (
+            <img src={movie.Poster} alt="" width="220" height="330" loading="lazy" onError={() => setFailedPoster(movie.Poster)} />
+          ) : <span>Poster unavailable</span>}
+        </span>
+        <div className="film-card-caption">
           <h3 className="line-clamp-2 min-h-[2.5em] text-sm font-semibold leading-tight">{movie.Title}</h3>
-          <p className="mt-1 text-xs text-gray-300">
-            {loading ? 'Loading details…' : movie.Year}
-            {!loading && movie.imdbRating && movie.imdbRating !== 'N/A' && ` · ★ ${movie.imdbRating}`}
-          </p>
+          <div className="film-card-meta">
+            <p>{loading ? 'Loading details…' : movie.Year}</p>
+            {!loading && movie.imdbRating && movie.imdbRating !== 'N/A' && <span className="film-card-rating" aria-label={'IMDb rating ' + movie.imdbRating}>★ {movie.imdbRating}</span>}
+            <span className="film-card-arrow" aria-hidden="true">↗</span>
+          </div>
         </div>
       </button>
       <button
@@ -44,7 +39,7 @@ export default function MovieCard({ movie }) {
         aria-label={`${saved ? 'Remove' : 'Save'} ${title} ${saved ? 'from' : 'to'} favorites`}
         aria-pressed={saved}
         onClick={() => saved ? removeFavorite(movie.imdbID) : addFavorite(movie)}
-        className={`absolute right-2 top-2 grid h-11 w-11 place-items-center rounded-full text-xl ${saved ? 'bg-red-700' : 'bg-black/75 hover:bg-black'}`}
+        className="film-card-save"
       >
         <span aria-hidden="true">{saved ? '♥' : '♡'}</span>
       </button>

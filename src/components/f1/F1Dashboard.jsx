@@ -2,16 +2,14 @@
 import axios from 'axios';
 import { useSearchParams } from 'react-router-dom';
 import { useSportsFavorites } from '../../hooks/useSportsFavorites';
-import { matchesSearch, raceDate, raceTimestamp } from '../../utils/schedule';
+import { matchesSearch, raceTimestamp } from '../../utils/schedule';
+import RaceCard from './RaceCard';
+import DriverCard from './DriverCard';
 
 const extractRaces = (data) => data?.MRData?.RaceTable?.Races;
 const extractStandings = (data) => {
   const lists = data?.MRData?.StandingsTable?.StandingsLists;
   return lists?.length === 0 ? [] : lists?.[0]?.DriverStandings;
-};
-const sessions = {
-  FirstPractice: 'Practice 1', SecondPractice: 'Practice 2', ThirdPractice: 'Practice 3',
-  SprintQualifying: 'Sprint qualifying', Sprint: 'Sprint', Qualifying: 'Qualifying',
 };
 
 function useSeasonFeed(path, select, enabled) {
@@ -41,43 +39,6 @@ function useSeasonFeed(path, select, enabled) {
       setAttempt((previous) => previous + 1);
     },
   };
-}
-
-function ExternalLink({ href, children }) {
-  if (!/^https?:\/\//i.test(href ?? '')) return null;
-  return <a href={href} target="_blank" rel="noopener noreferrer">{children}</a>;
-}
-
-function RaceCard({ race, next, past, saved, onSave }) {
-  const location = race.Circuit?.Location;
-  const schedule = Object.entries(sessions).filter(([key]) => race[key]);
-  return (
-    <article className="sport-card race-card">
-      <div className="sport-card-meta">
-        <span>Round {race.round}</span>
-        <span className={'sport-status ' + (next ? 'sport-status-upcoming' : '')}>
-          {next ? 'Next race' : past ? 'Past race' : race.date ? 'Upcoming' : 'Date TBD'}
-        </span>
-      </div>
-      <h2>{race.raceName}</h2>
-      <div className="race-location">
-        {race.Circuit?.circuitName && <p>{race.Circuit.circuitName}</p>}
-        <p>{[location?.locality, location?.country].filter(Boolean).join(', ')}</p>
-      </div>
-      <time dateTime={race.date ? race.date + (race.time ? 'T' + race.time : '') : undefined}>{raceDate(race)}</time>
-      {schedule.length > 0 && <details className="race-sessions">
-        <summary>Weekend sessions</summary>
-        <dl>{schedule.map(([key, label]) => <div key={key}><dt>{label}</dt><dd>{raceDate(race[key])}</dd></div>)}</dl>
-      </details>}
-      <div className="sport-card-footer">
-        <ExternalLink href={race.url}>Race info</ExternalLink>
-        <ExternalLink href={race.Circuit?.url}>Circuit info</ExternalLink>
-        <button type="button" aria-label={'Favorite ' + race.raceName} aria-pressed={saved} onClick={onSave}>
-          <span aria-hidden="true">{saved ? '♥' : '♡'}</span>
-        </button>
-      </div>
-    </article>
-  );
 }
 
 export default function F1Dashboard() {
@@ -146,21 +107,13 @@ export default function F1Dashboard() {
               {results.map((race) => {
                 const item = { ...race, circuit: race.Circuit?.circuitName,
                   location: [race.Circuit?.Location?.locality, race.Circuit?.Location?.country].filter(Boolean).join(', ') };
-                return <RaceCard key={race.round} race={race} next={race === nextRace} past={raceTimestamp(race) < now}
+                return <RaceCard key={race.round} race={race} next={race === nextRace}
                   saved={checkIsFavorite(item)} onSave={() => toggleFavorite(item)} />;
               })}
             </div>
             : <ol className="sport-standings">
-              {results.map(({ Driver, Constructors, position, points, wins }) => (
-                <li key={Driver?.driverId || position} className="sport-card">
-                  <span className="standings-position">#{position}</span>
-                  <div className="standings-driver">
-                    <h2>{Driver?.givenName} {Driver?.familyName}</h2>
-                    <p>{Constructors?.map((team) => team.name).join(', ')}</p>
-                    <ExternalLink href={Driver?.url}>Driver info</ExternalLink>
-                  </div>
-                  <div className="standings-score"><strong>{points} pts</strong><span>{wins} wins</span></div>
-                </li>
+              {results.map((standing) => (
+                <DriverCard key={standing.Driver?.driverId || standing.position} standing={standing} />
               ))}
             </ol>}
         </>}

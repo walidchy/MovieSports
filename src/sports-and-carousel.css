@@ -68,8 +68,6 @@
 .match-teams { margin-block: .85rem; }
 .match-team { display: flex; align-items: center; gap: .65rem; padding: .45rem 0; }
 .match-team + .match-team { border-top: 1px solid #303543; }
-.match-team img, .match-initials { width: 2rem; height: 2rem; flex: 0 0 auto; object-fit: contain; }
-.match-initials { display: grid; place-items: center; background: #2c3649; border-radius: .4rem; font-size: .72rem; font-weight: 700; }
 .match-side { display: block; color: var(--sport-muted); font-size: .68rem; }
 .match-score { margin-left: auto; font-size: 1.3rem; font-weight: 750; font-variant-numeric: tabular-nums; }
 .sport-card-footer { margin-top: auto; padding-top: .65rem; border-top: 1px solid #303543; }
@@ -77,12 +75,7 @@
 .sport-card-footer button[aria-pressed] { font-size: 1.3rem; }
 .sport-card-footer button[aria-pressed="true"] { color: #ffa9b5; border-color: #a44c63; }
 .sport-card time { color: var(--sport-muted); font-size: .8rem; }
-.sport-dialog { margin: auto; width: min(100% - 2rem, 32rem); background: #151922; border: 1px solid #42495a; border-radius: 1rem; padding: 1rem; color: #f4f6fa; }
-.sport-dialog::backdrop { background: rgb(0 0 0 / .72); }
-.sport-dialog h2, .race-card h2, .standings-driver h2 { font-size: 1.2rem; font-weight: 700; color: #f4f6fa; }
-.sport-dialog dl, .race-sessions dl { margin-top: .75rem; }
-.sport-dialog dl div, .race-sessions dl div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem .7rem; padding-block: .3rem; }
-.sport-dialog dt, .race-sessions dt { color: var(--sport-muted); }
+.race-card h2, .standings-driver h2 { font-size: 1.2rem; font-weight: 700; color: #f4f6fa; }
 .sport-notice { margin-top: 1rem; border: 1px dashed #42495a; border-radius: .85rem; padding: 1.2rem; color: var(--sport-muted); }
 .sport-notice button { margin-top: .65rem; }
 .sport-pagination { justify-content: center; margin-top: 1.25rem; }
@@ -91,14 +84,11 @@
 .race-card h2 { margin-top: .6rem; }
 .race-location { color: var(--sport-muted); margin-block: .25rem; }
 .race-card time { margin-bottom: .75rem; }
-.race-sessions { color: #d8deea; margin-bottom: .65rem; font-size: .83rem; }
-.race-sessions summary { cursor: pointer; padding-block: .65rem; }
 .sport-standings { display: grid; gap: .6rem; }
 .sport-standings li { display: flex; flex-direction: row; align-items: center; gap: .75rem; }
-.standings-position, .standings-score strong { font-variant-numeric: tabular-nums; }
+.standings-score strong { font-variant-numeric: tabular-nums; }
 .standings-driver { flex: 1; min-width: 0; }
 .standings-driver p, .standings-score span { color: var(--sport-muted); font-size: .8rem; }
-.standings-driver a { font-size: .8rem; color: #b7d5ff; text-decoration: underline; }
 .standings-score { display: grid; gap: .15rem; text-align: right; }
 .featured-slide { touch-action: pan-y; }
 .movie-row-heading, .movie-carousel-controls, .movie-carousel-navigation {
@@ -117,7 +107,3 @@
   scroll-padding-inline: .25rem;
 }
 .movie-track:focus-visible { outline-offset: -2px; }
-@media (prefers-reduced-motion: no-preference) {
-  .featured-poster { animation: featured-poster-in .35s ease-out; }
-  @keyframes featured-poster-in { from { opacity: .4; } to { opacity: 1; } }
-}

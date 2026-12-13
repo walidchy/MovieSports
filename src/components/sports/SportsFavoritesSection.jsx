@@ -3,10 +3,11 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useSportsFavorites } from '../../hooks/useSportsFavorites';
 import FootballCard from './FootballCard';
 import BasketballCard from './BasketballCard';
+import RaceCard from '../f1/RaceCard';
 import Loading from '../common/Loading';
 
 const SportsFavoritesSection = () => {
-  const { favorites, loading, clearAllFavorites } = useSportsFavorites();
+  const { favorites, loading, clearAllFavorites, removeFavorite } = useSportsFavorites();
   const [activeTab, setActiveTab] = useState('all');
   const [sortBy, setSortBy] = useState('dateAdded');
 
@@ -66,60 +67,14 @@ const SportsFavoritesSection = () => {
 
   const totalCount = allFavorites.length;
 
-  const renderSportsCard = (item, index) => {
+  const renderSportsCard = (item) => {
     switch (item.sport) {
       case 'football':
-        return <FootballCard key={item.id} fixture={item} index={index} />;
+        return <FootballCard key={item.id} fixture={item} />;
       case 'basketball':
-        return <BasketballCard key={item.id} game={item} index={index} />;
+        return <BasketballCard key={item.id} game={item} />;
       case 'formula1':
-        return (
-          <motion.div
-            key={item.id}
-            className="bg-gray-900 rounded-xl p-6 border border-red-600/30 hover:border-red-600 transition-all duration-300 hover:scale-105"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: index * 0.1 }}
-            whileHover={{ scale: 1.02 }}
-          >
-            <div className="flex items-center justify-between mb-4">
-              <span className="bg-red-600 text-white text-sm font-bold px-3 py-1 rounded-full">
-                🏁 F1
-              </span>
-              <span className="text-gray-400 text-sm">
-                {new Date(item.date).toLocaleDateString()}
-              </span>
-            </div>
-
-            <h3 className="text-xl font-bold mb-2 text-red-400">
-              {item.raceName}
-            </h3>
-
-            <div className="space-y-2 mb-4">
-              <div className="flex items-center space-x-2">
-                <span className="text-gray-400">🏁</span>
-                <span className="text-sm">{item.circuit}</span>
-              </div>
-              <div className="flex items-center space-x-2">
-                <span className="text-gray-400">📍</span>
-                <span className="text-sm">{item.location}</span>
-              </div>
-              {item.round && (
-                <div className="flex items-center space-x-2">
-                  <span className="text-gray-400">🏆</span>
-                  <span className="text-sm">Round {item.round}</span>
-                </div>
-              )}
-            </div>
-
-            <div className="flex items-center justify-between">
-              <div className="text-xs text-gray-500">
-                Added {new Date(item.dateAdded).toLocaleDateString()}
-              </div>
-              <div className="text-red-400 text-xl">❤️</div>
-            </div>
-          </motion.div>
-        );
+        return <RaceCard key={item.id} race={item} saved onSave={() => removeFavorite(item.id, 'formula1')} />;
       default:
         return null;
     }
@@ -333,7 +288,7 @@ const SportsFavoritesSection = () => {
                     transition={{ duration: 0.5, delay: index * 0.05 }}
                     layout
                   >
-                    {renderSportsCard(item, index)}
+                    {renderSportsCard(item)}
                   </motion.div>
                 ))}
               </motion.div>
