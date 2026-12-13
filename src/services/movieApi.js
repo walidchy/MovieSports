@@ -1,24 +1,18 @@
 import axios from 'axios';
-import { API_KEYS, API_URLS } from '../utils/constants';
 
 const movieApi = axios.create({
-  baseURL: API_URLS.OMDB,
   timeout: 10000,
-  params: {
-    apikey: API_KEYS.OMDB
-  }
 });
 
 // Search movies by title
 export const searchMovies = async (query, page = 1, signal) => {
   let response;
   try {
-    response = await movieApi.get('/', {
+    response = await movieApi.get('/api/movies', {
       signal,
       params: {
         s: query,
-        page,
-        type: 'movie'
+        page
       }
     });
   } catch (error) {
@@ -36,10 +30,9 @@ export const searchMovies = async (query, page = 1, signal) => {
 export const getMovieDetails = async (imdbID) => {
   try {
     console.log('🎬 Fetching full movie details for:', imdbID);
-    const response = await movieApi.get('/', {
+    const response = await movieApi.get('/api/movies', {
       params: {
-        i: imdbID,
-        plot: 'full' // Get full plot instead of short
+        i: imdbID
       }
     });
     
