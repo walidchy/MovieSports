@@ -39,15 +39,23 @@ const getCurrentYear = () => {
 };
 
 async function getSchedule(api, path, params, label, signal) {
+  let data;
   try {
-    const { data } = await api.get(path, { params, signal });
-    if (!Array.isArray(data?.response) || Object.keys(data.errors ?? {}).length > 0) {
-      throw new Error('Schedule unavailable');
-    }
-    return data.response;
+    ({ data } = await api.get(path, { params, signal }));
   } catch {
     throw new Error('Could not load ' + label + '. Please try again.');
   }
+  if (Array.isArray(data?.response) && Object.keys(data.errors ?? {}).length === 0) {
+    return data.response;
+  }
+  const availableDates = String(data?.errors?.plan ?? '').match(/\b\d{4}-\d{2}-\d{2}\b/g);
+  if (availableDates?.length === 2) {
+    const [first, last] = availableDates;
+    throw Object.assign(new Error('The current data plan provides schedules from ' + first + ' to ' + last + '.'), {
+      code: 'DATE_UNAVAILABLE',
+    });
+  }
+  throw new Error('Could not load ' + label + '. Please try again.');
 }
 
 export const getFootballFixtures = (date = getCurrentDate(), signal) =>
@@ -69,8 +77,11 @@ export const getFootballStandings = async () => {
 };
 
 // Basketball Functions
-export const getNBAGames = (date = getCurrentDate(), signal) =>
-  getSchedule(basketballApi, '/games', { date, league: 12 }, 'NBA games', signal);
+export const getNBAGames = async (date = getCurrentDate(), signal) => {
+  // The daily feed is available on the free plan. A league query requires season access.
+  const games = await getSchedule(basketballApi, '/games', { date }, 'NBA games', signal);
+  return games.filter((game) => String(game.league?.id) === '12');
+};
 
 export const getNBAStandings = async () => {
   try {
