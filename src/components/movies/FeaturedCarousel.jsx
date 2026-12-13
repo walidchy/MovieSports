@@ -1,46 +1,67 @@
-﻿import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import useCarouselPlayback from '../../hooks/useCarouselPlayback';
+import useMovieDetails from '../../hooks/useMovieDetails';
 import { useFavorites } from '../../hooks/useFavorites';
+import MovieOverlay from './MovieOverlay';
+
+const playbackDelay = 7500;
+
+function FeatureArtwork({ movie }) {
+  const [failed, setFailed] = useState(false);
+  return <div className="feature-art">
+    {!failed
+      ? <img src={movie.Poster} alt="" width="300" height="450" fetchpriority="high" onError={() => setFailed(true)} />
+      : <span className="feature-no-art">Poster unavailable</span>}
+  </div>;
+}
 
 export default function FeaturedCarousel({ movies }) {
-  const [index, setIndex] = useState(0);
+  const [movieId, setMovieId] = useState(null);
   const section = useRef(null);
+  const choices = useRef(null);
   const swipeStart = useRef(null);
   const { playing, setPlaying, setHovered, reduced, active } = useCarouselPlayback(section, true);
   const { favorites, addFavorite, removeFavorite } = useFavorites();
-  const slides = movies.slice(0, 8);
+  const { details, loading, openDetails, closeDetails } = useMovieDetails();
+  const slides = movies.slice(0, 5);
   const total = slides.length;
-  const current = index % total;
+  const current = Math.max(0, slides.findIndex((movie) => movie.imdbID === movieId));
   const movie = slides[current];
+  const nextId = slides[(current + 1) % total]?.imdbID;
 
   useEffect(() => {
     if (!active || total < 2) return;
-    const timer = setTimeout(() => setIndex((previous) => (previous + 1) % total), 6500);
+    const timer = setTimeout(() => setMovieId(nextId), playbackDelay);
     return () => clearTimeout(timer);
-  }, [active, total, current]);
+  }, [active, nextId, total]);
 
-  if (!movie) return <div ref={section} hidden />;
+  useEffect(() => {
+    const rail = choices.current;
+    const selected = rail?.children[current];
+    if (!selected) return;
+    const frame = rail.getBoundingClientRect();
+    const item = selected.getBoundingClientRect();
+    const offset = item.left < frame.left ? item.left - frame.left : Math.max(0, item.right - frame.right);
+    if (offset) rail.scrollBy({ left: offset, behavior: reduced ? 'instant' : 'smooth' });
+  }, [current, reduced, total]);
+
+  if (!movie) return null;
 
   const saved = favorites.some(({ imdbID }) => imdbID === movie.imdbID);
-  const move = (step) => {
+  const select = (index) => {
     setPlaying(false);
-    setIndex((previous) => (previous + step + total) % total);
+    setMovieId(slides[(index + total) % total].imdbID);
   };
 
   return (
-    <section ref={section}
-      aria-label="Featured movies"
-      className="relative isolate overflow-hidden rounded-2xl border border-white/10 bg-gray-900"
+    <section ref={section} aria-label="Featured movies" className="movie-feature"
       onKeyDown={(event) => {
-        if (total > 1 && ['ArrowLeft', 'ArrowRight'].includes(event.key)) {
+        if (total > 1 && event.currentTarget.contains(event.target) && ['ArrowLeft', 'ArrowRight'].includes(event.key)) {
           event.preventDefault();
-          move(event.key === 'ArrowLeft' ? -1 : 1);
+          select(current + (event.key === 'ArrowLeft' ? -1 : 1));
         }
-      }}
-    >
-      <img src={movie.Poster} alt="" className="pointer-events-none absolute inset-0 -z-20 h-full w-full scale-110 object-cover opacity-25 blur-xl" />
-      <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-r from-gray-950 via-gray-950/80 to-gray-950/30" />
-      <div className="featured-slide grid grid-cols-[minmax(0,1fr)_minmax(4.75rem,29%)] items-center gap-3 p-4 sm:gap-8 sm:p-8 lg:px-12"
+      }}>
+      <div className="featured-slide feature-stage"
         onPointerEnter={(event) => event.pointerType === 'mouse' && setHovered(true)}
         onPointerLeave={() => setHovered(false)}
         onFocus={() => setPlaying(false)}
@@ -57,40 +78,46 @@ export default function FeaturedCarousel({ movies }) {
           const touch = event.changedTouches[0];
           const deltaX = touch.clientX - start.clientX;
           const deltaY = touch.clientY - start.clientY;
-          if (Math.abs(deltaX) > Math.max(45, Math.abs(deltaY))) move(deltaX < 0 ? 1 : -1);
-        }}
-      >
-        <div>
-          <h2 className="break-words text-xl font-bold leading-tight sm:text-4xl lg:text-5xl" aria-live={playing && !reduced ? 'off' : 'polite'}>{movie.Title}</h2>
-          <p className="mt-2 text-sm text-gray-300">{movie.Year}</p>
-          <button
-            type="button"
-            aria-pressed={saved}
-            onClick={() => saved ? removeFavorite(movie.imdbID) : addFavorite(movie)}
-            className="mt-4 min-h-[44px] rounded-lg bg-red-700 px-3 text-sm font-semibold hover:bg-red-600 sm:px-5"
-          >
-            {saved ? 'Remove favorite' : 'Save movie'}
-          </button>
-        </div>
-        <img
-          key={movie.imdbID}
-          src={movie.Poster}
-          alt=""
-          className="featured-poster aspect-[2/3] w-full max-w-48 justify-self-end rounded-lg bg-gray-800 object-cover shadow-xl"
-        />
-      </div>
-      {total > 1 && (
-        <div className="movie-carousel-controls border-t border-white/10 px-4 py-2 sm:px-8 lg:px-12">
-          {!reduced && <button type="button" onClick={() => setPlaying(!playing)}>
-            {playing ? 'Pause' : 'Play featured movies'}
-          </button>}
-          <div className="movie-carousel-navigation">
-            <button type="button" aria-label="Previous movie" onFocus={() => setPlaying(false)} onClick={() => move(-1)}>←</button>
-            <span className="px-1 text-sm tabular-nums text-gray-300">{current + 1} / {total}</span>
-            <button type="button" aria-label="Next movie" onFocus={() => setPlaying(false)} onClick={() => move(1)}>→</button>
+          if (Math.abs(deltaX) > Math.max(45, Math.abs(deltaY))) select(current + (deltaX < 0 ? 1 : -1));
+        }}>
+        <img src={movie.Poster} alt="" className="feature-atmosphere" aria-hidden="true" />
+        <div className="feature-heading">
+          <p className="feature-label">Spotlight</p>
+          <h2 aria-live={playing && !reduced ? 'off' : 'polite'}>{movie.Title}</h2>
+          <p className="feature-year">{movie.Year}</p>
+          <div className="feature-actions">
+            <button type="button" className="film-button film-button-primary" aria-busy={loading}
+              onClick={() => { setPlaying(false); openDetails(movie); }}>
+              {loading ? 'Loading details…' : 'Movie details'}<span aria-hidden="true">↗</span>
+            </button>
+            <button type="button" className="film-button film-button-subtle" aria-pressed={saved}
+              onClick={() => saved ? removeFavorite(movie.imdbID) : addFavorite(movie)}>
+              <span aria-hidden="true">{saved ? '✓' : '+'}</span>{saved ? 'Saved' : 'Save movie'}
+            </button>
           </div>
         </div>
-      )}
+        <FeatureArtwork key={movie.imdbID + movie.Poster} movie={movie} />
+      </div>
+      {total > 1 && <div className="feature-rail">
+        <div ref={choices} className="feature-choices" aria-label="Select a featured movie" role="group">
+          {slides.map((slide, index) => <button type="button" key={slide.imdbID}
+            aria-pressed={index === current} onFocus={() => setPlaying(false)} onClick={() => select(index)}>
+            <img src={slide.Poster} alt="" width="30" height="45" loading="lazy" />
+            <span><strong>{slide.Title}</strong><small>{slide.Year}</small></span>
+          </button>)}
+        </div>
+        <div className="feature-navigation">
+          {!reduced && <button type="button" className="film-icon-button"
+            aria-label={playing ? 'Pause featured movies' : 'Play featured movies'}
+            onClick={() => setPlaying(!playing)}><span aria-hidden="true">{playing ? 'Ⅱ' : '▶'}</span></button>}
+          <button type="button" className="film-icon-button" aria-label="Previous movie"
+            onFocus={() => setPlaying(false)} onClick={() => select(current - 1)}>←</button>
+          <span className="feature-position">{current + 1} / {total}</span>
+          <button type="button" className="film-icon-button" aria-label="Next movie"
+            onFocus={() => setPlaying(false)} onClick={() => select(current + 1)}>→</button>
+        </div>
+      </div>}
+      {details && <MovieOverlay movie={details} onClose={closeDetails} />}
     </section>
   );
 }
