@@ -1,0 +1,106 @@
+﻿const statusGroups = {
+  upcoming: ['TBD', 'NS', '0', '1'],
+  live: ['1H', '2H', 'HT', 'ET', 'BT', 'P', 'LIVE', 'Q1', 'Q2', 'Q3', 'Q4', 'OT', '2'],
+  finished: ['FT', 'AET', 'PEN', 'AOT', 'AWD', 'WO', '3'],
+  delayed: ['PST', 'POST', 'SUSP', 'INT', 'ABD', 'CANC'],
+};
+
+export const matchStatuses = {
+  upcoming: 'Upcoming',
+  live: 'Live',
+  finished: 'Finished',
+  delayed: 'Delayed or cancelled',
+  unknown: 'Status unavailable',
+};
+
+export const formatDate = (value, options) => {
+  const date = new Date(value);
+  return value && Number.isFinite(date.getTime())
+    ? new Intl.DateTimeFormat(undefined, options).format(date)
+    : 'Time TBD';
+};
+
+function matchState(status) {
+  const code = String(status?.short ?? '').toUpperCase();
+  return Object.keys(statusGroups).find((group) => statusGroups[group].includes(code)) ?? 'unknown';
+}
+
+export function footballMatch(item) {
+  const { fixture, teams, goals, league, score } = item;
+  return {
+    id: fixture?.id ?? item.id,
+    home: teams?.home,
+    away: teams?.away,
+    homeScore: goals?.home,
+    awayScore: goals?.away,
+    date: fixture?.date,
+    state: matchState(fixture?.status),
+    status: fixture?.status?.long,
+    clock: fixture?.status?.elapsed != null ? fixture.status.elapsed + '\u2032' : null,
+    competition: [league?.name, league?.country].filter(Boolean).join(' · '),
+    competitionId: String(league?.id ?? league?.name ?? ''),
+    venue: [fixture?.venue?.name, fixture?.venue?.city].filter(Boolean).join(', '),
+    details: [
+      ['Round', league?.round],
+      ['Referee', fixture?.referee],
+      ['Half-time score', scorePair(score?.halftime?.home, score?.halftime?.away)],
+      ['Penalty shootout', scorePair(score?.penalty?.home, score?.penalty?.away)],
+    ],
+  };
+}
+
+function scorePair(home, away) {
+  return home != null && away != null ? home + ' – ' + away : null;
+}
+
+export function basketballMatch(item) {
+  const { teams, scores, date, status, league, arena } = item;
+  const competition = typeof league === 'object' ? league?.name : league;
+  const away = scores?.away ?? scores?.visitors;
+  const quarters = [1, 2, 3, 4].map((n) => ['Quarter ' + n, scorePair(
+    scores?.home?.['quarter_' + n] ?? scores?.home?.linescore?.[n - 1],
+    away?.['quarter_' + n] ?? away?.linescore?.[n - 1],
+  )]);
+  return {
+    id: item.id,
+    home: teams?.home,
+    away: teams?.away ?? teams?.visitors,
+    homeScore: scores?.home?.total ?? scores?.home?.points,
+    awayScore: away?.total ?? away?.points,
+    date: typeof date === 'string' ? date : date?.start,
+    state: matchState(status),
+    status: status?.long,
+    clock: status?.clock,
+    competition: competition === 'standard' ? 'NBA' : competition ?? 'NBA',
+    competitionId: String(league?.id ?? competition ?? 'NBA'),
+    venue: [arena?.name ?? arena?.arena, arena?.city].filter(Boolean).join(', '),
+    details: [
+      ['Season', league?.season ?? item.season],
+      ['Stage', item.stage],
+      ...quarters,
+      ['Overtime', scorePair(scores?.home?.over_time, away?.over_time)],
+    ],
+  };
+}
+
+function normalize(value) {
+  return value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+}
+
+export function matchesSearch(query, ...values) {
+  const text = normalize(values.filter(Boolean).join(' '));
+  return normalize(query).trim().split(/\s+/).every((word) => text.includes(word));
+}
+
+export function raceTimestamp(race) {
+  if (!race.date) return NaN;
+  return Date.parse(race.date + 'T' + (race.time || '23:59:59Z'));
+}
+
+export function raceDate(race) {
+  if (!race.date) return 'Date TBD';
+  if (!race.time) {
+    return formatDate(race.date, { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
+  }
+  return formatDate(race.date + 'T' + race.time, { dateStyle: 'medium', timeStyle: 'short' });
+}

@@ -1,0 +1,123 @@
+﻿.sport-page {
+  --sport-border: #303543;
+  --sport-muted: #b0b8c8;
+  width: min(100% - 2rem, 76rem);
+  margin-inline: auto;
+  padding-block: clamp(1.75rem, 5vw, 4rem);
+}
+.sport-heading { margin-bottom: 1.5rem; }
+.sport-heading h1 { font-size: clamp(2rem, 6vw, 4rem); font-weight: 750; line-height: 1.1; }
+.sport-heading p, .sport-count { margin-top: .45rem; color: var(--sport-muted); }
+.sport-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: .7rem;
+  padding: 1rem;
+  background: #151922;
+  border: 1px solid var(--sport-border);
+  border-radius: .85rem;
+}
+.sport-filters label {
+  min-width: 0;
+  flex: 1 1 9.5rem;
+  display: grid;
+  gap: .35rem;
+  font-size: .85rem;
+  color: #dee3ec;
+}
+.sport-filters label:first-child { flex-basis: 16rem; }
+.sport-filters input, .sport-filters select, .sport-control, .sport-tabs button, .sport-card-footer button,
+.sport-card-footer a, .movie-carousel-controls button {
+  min-height: 44px;
+  border: 1px solid #42495a;
+  background: #1f2633;
+  padding: .45rem .65rem;
+  border-radius: .55rem;
+  color: #f4f6fa;
+  font-size: .875rem;
+}
+.sport-filters input, .sport-filters select { width: 100%; min-width: 0; color-scheme: dark; }
+.sport-filters input::placeholder { color: #a8b0c0; }
+.sport-control:hover:not(:disabled), .sport-tabs button:hover, .sport-card-footer a:hover,
+.sport-card-footer button:hover, .movie-carousel-controls button:hover:not([aria-disabled="true"]) { background: #343d50; }
+.sport-control:disabled, .movie-carousel-controls button[aria-disabled="true"] { opacity: .45; cursor: default; }
+.sport-page :focus-visible, .sport-card :focus-visible, .movie-carousel-controls :focus-visible, .movie-track:focus-visible,
+[aria-label="Featured movies"] button:focus-visible { outline: 2px solid #9ac1ff; outline-offset: 2px; }
+.sport-count { margin-block: 1.15rem .7rem; font-size: .875rem; }
+.sport-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18.75rem), 1fr)); gap: 1rem; }
+.sport-card {
+  --sport-muted: #b0b8c8;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: .95rem;
+  border: 1px solid #303543;
+  border-radius: .85rem;
+  background: #151922;
+  overflow-wrap: anywhere;
+}
+.sport-card-meta, .sport-card-footer, .sport-pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .45rem; }
+.sport-card-meta { color: var(--sport-muted); font-size: .78rem; }
+.sport-competition { flex: 1 1 6rem; min-width: 0; }
+.sport-status { border-radius: 1rem; background: #282e3b; color: #edf1f8; padding: .28rem .55rem; font-weight: 650; }
+.sport-status-live { color: #ffb6b5; background: #522633; }
+.sport-status-finished { color: #a9edc2; background: #1b3c34; }
+.sport-status-upcoming { color: #b7d5ff; background: #253a58; }
+.sport-status-delayed { color: #ffdbac; background: #503b27; }
+.match-teams { margin-block: .85rem; }
+.match-team { display: flex; align-items: center; gap: .65rem; padding: .45rem 0; }
+.match-team + .match-team { border-top: 1px solid #303543; }
+.match-team img, .match-initials { width: 2rem; height: 2rem; flex: 0 0 auto; object-fit: contain; }
+.match-initials { display: grid; place-items: center; background: #2c3649; border-radius: .4rem; font-size: .72rem; font-weight: 700; }
+.match-side { display: block; color: var(--sport-muted); font-size: .68rem; }
+.match-score { margin-left: auto; font-size: 1.3rem; font-weight: 750; font-variant-numeric: tabular-nums; }
+.sport-card-footer { margin-top: auto; padding-top: .65rem; border-top: 1px solid #303543; }
+.sport-card-footer button, .sport-card-footer a { display: grid; place-items: center; min-width: 44px; }
+.sport-card-footer button[aria-pressed] { font-size: 1.3rem; }
+.sport-card-footer button[aria-pressed="true"] { color: #ffa9b5; border-color: #a44c63; }
+.sport-card time { color: var(--sport-muted); font-size: .8rem; }
+.sport-dialog { margin: auto; width: min(100% - 2rem, 32rem); background: #151922; border: 1px solid #42495a; border-radius: 1rem; padding: 1rem; color: #f4f6fa; }
+.sport-dialog::backdrop { background: rgb(0 0 0 / .72); }
+.sport-dialog h2, .race-card h2, .standings-driver h2 { font-size: 1.2rem; font-weight: 700; color: #f4f6fa; }
+.sport-dialog dl, .race-sessions dl { margin-top: .75rem; }
+.sport-dialog dl div, .race-sessions dl div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .25rem .7rem; padding-block: .3rem; }
+.sport-dialog dt, .race-sessions dt { color: var(--sport-muted); }
+.sport-notice { margin-top: 1rem; border: 1px dashed #42495a; border-radius: .85rem; padding: 1.2rem; color: var(--sport-muted); }
+.sport-notice button { margin-top: .65rem; }
+.sport-pagination { justify-content: center; margin-top: 1.25rem; }
+.sport-tabs { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .8rem; }
+.sport-tabs button[aria-pressed="true"] { background: #932639; border-color: #c35d70; }
+.race-card h2 { margin-top: .6rem; }
+.race-location { color: var(--sport-muted); margin-block: .25rem; }
+.race-card time { margin-bottom: .75rem; }
+.race-sessions { color: #d8deea; margin-bottom: .65rem; font-size: .83rem; }
+.race-sessions summary { cursor: pointer; padding-block: .65rem; }
+.sport-standings { display: grid; gap: .6rem; }
+.sport-standings li { display: flex; flex-direction: row; align-items: center; gap: .75rem; }
+.standings-position, .standings-score strong { font-variant-numeric: tabular-nums; }
+.standings-driver { flex: 1; min-width: 0; }
+.standings-driver p, .standings-score span { color: var(--sport-muted); font-size: .8rem; }
+.standings-driver a { font-size: .8rem; color: #b7d5ff; text-decoration: underline; }
+.standings-score { display: grid; gap: .15rem; text-align: right; }
+.featured-slide { touch-action: pan-y; }
+.movie-row-heading, .movie-carousel-controls, .movie-carousel-navigation {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .4rem;
+}
+.movie-row-heading { justify-content: space-between; padding-inline: clamp(.25rem, 2vw, 1.5rem); margin-bottom: .45rem; }
+.movie-carousel-controls { justify-content: space-between; }
+.movie-carousel-controls button { min-width: 44px; }
+.movie-track {
+  position: relative;
+  display: flex;
+  gap: .75rem;
+  overflow-x: auto;
+  padding: .45rem .25rem .8rem;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: .25rem;
+}
+.movie-track:focus-visible { outline-offset: -2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .featured-poster { animation: featured-poster-in .35s ease-out; }
+  @keyframes featured-poster-in { from { opacity: .4; } to { opacity: 1; } }
+}

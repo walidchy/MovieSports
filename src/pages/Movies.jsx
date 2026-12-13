@@ -22,7 +22,9 @@ export default function Movies() {
   }, [search, clearSearch]);
 
   const featured = [...(movies.trending || []), ...(movies.top_rated || []), ...(movies.action || [])];
-  const featuredMovies = [...new Map(featured.map((movie) => [movie.imdbID, movie])).values()];
+  const featuredMovies = [...new Map(
+    featured.filter(({ Poster }) => Poster && Poster !== 'N/A').map((movie) => [movie.imdbID, movie]),
+  ).values()];
   const categoriesWithMovies = MOVIE_CATEGORIES.filter(({ id }) => movies[id]?.length > 0);
 
   return (
