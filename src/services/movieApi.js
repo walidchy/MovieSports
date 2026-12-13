@@ -33,51 +33,29 @@ export const searchMovies = async (query, page = 1, signal) => {
 };
 
 // Get movie details by ID
-export const getMovieDetails = async (imdbID) => {
+export const getMovieDetails = async (imdbID, signal) => {
   try {
-    console.log('🎬 Fetching full movie details for:', imdbID);
-    const response = await movieApi.get('/', {
-      params: {
-        i: imdbID,
-        plot: 'full' // Get full plot instead of short
-      }
+    const { data } = await movieApi.get('/', {
+      params: { i: imdbID, plot: 'full' },
+      signal,
     });
-    
-    if (response.data.Response === 'True') {
-      console.log('🎬 Full movie details loaded:', response.data.Title);
-      return response.data;
-    } else {
-      throw new Error(response.data.Error || 'Movie not found');
-    }
-  } catch (error) {
-    console.error('🎬 Movie Details API Error:', error);
+    if (data.Response === 'True') return data;
+  } catch {
     throw new Error('Failed to get movie details');
   }
+  throw new Error('Movie details are unavailable');
 };
 
 // Get enhanced movie details with additional data processing
-export const getEnhancedMovieDetails = async (imdbID) => {
-  try {
-    console.log('🎬 Fetching enhanced movie details for:', imdbID);
-    
-    // Get the full movie details
-    const movieDetails = await getMovieDetails(imdbID);
-    
-    // Add any additional processing or data enhancement
-    return {
-      ...movieDetails,
-      // Ensure we have proper data structure
-      Ratings: movieDetails.Ratings || [],
-      // Parse numeric ratings for better display
-      imdbRatingNum: movieDetails.imdbRating !== 'N/A' ? parseFloat(movieDetails.imdbRating) : null,
-      MetascoreNum: movieDetails.Metascore !== 'N/A' ? parseInt(movieDetails.Metascore) : null,
-      // Ensure plot is full
-      Plot: movieDetails.Plot || 'Plot information not available.',
-    };
-  } catch (error) {
-    console.error('🎬 Enhanced Movie Details Error:', error);
-    throw error;
-  }
+export const getEnhancedMovieDetails = async (imdbID, signal) => {
+  const movie = await getMovieDetails(imdbID, signal);
+  return {
+    ...movie,
+    Ratings: movie.Ratings || [],
+    imdbRatingNum: Number.parseFloat(movie.imdbRating) || null,
+    MetascoreNum: movie.Metascore === 'N/A' ? null : Number.parseInt(movie.Metascore, 10),
+    Plot: movie.Plot || 'Plot information not available.',
+  };
 };
 
 // Get movies by category (using popular search terms)
@@ -85,21 +63,29 @@ export const getMoviesByCategory = async (category, page = 1, signal) => {
   const categorySearchTerms = {
     trending: ['avengers', 'batman', 'spider', 'star wars', 'marvel'],
     top_rated: ['godfather', 'shawshank', 'dark knight', 'pulp fiction', 'inception'],
-    action: ['action', 'fast furious', 'mission impossible', 'john wick', 'terminator'],
-    comedy: ['comedy', 'hangover', 'anchorman', 'dumb dumber', 'step brothers'],
-    horror: ['horror', 'conjuring', 'halloween', 'friday 13th', 'nightmare elm']
+    action: ['fast furious', 'mission impossible', 'john wick', 'terminator'],
+    comedy: ['hangover', 'anchorman', 'dumb dumber', 'step brothers'],
+    horror: ['conjuring', 'halloween', 'friday 13th', 'nightmare elm']
   };
 
   const searchTerms = categorySearchTerms[category] || ['movie'];
-  const randomTerm = searchTerms[Math.floor(Math.random() * searchTerms.length)];
-  return searchMovies(randomTerm, page, signal);
+  const term = searchTerms[new Date().getUTCDate() % searchTerms.length];
+  return searchMovies(term, page, signal);
 };
 
 // Get popular movies (trending)
 export const getTrendingMovies = async (signal) => {
-  const searches = ['avengers', 'batman', 'star wars'];
-  const results = await Promise.all(searches.map((term) => searchMovies(term, 1, signal)));
-  const movies = results.flatMap(({ Search = [] }) => Search);
+  const searches = ['dune', 'batman', 'interstellar'];
+  const requests = await Promise.allSettled(searches.map((term) => searchMovies(term, 1, signal)));
+  const lists = requests.filter((result) => result.status === 'fulfilled').map(({ value }) => value.Search ?? []);
+  if (!lists.length) throw requests[0].reason;
+  const longest = Math.max(...lists.map((movies) => movies.length));
+  const movies = [];
+  for (let index = 0; index < longest; index += 1) {
+    for (const list of lists) {
+      if (list[index]) movies.push(list[index]);
+    }
+  }
   const uniqueMovies = [...new Map(movies.map((movie) => [movie.imdbID, movie])).values()].slice(0, 20);
   return { Search: uniqueMovies, totalResults: uniqueMovies.length };
 };

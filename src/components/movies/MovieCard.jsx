@@ -1,36 +1,23 @@
-import React, { useCallback, useState } from 'react';
+import React, { useState } from 'react';
 import { useFavorites } from '../../hooks/useFavorites';
-import { getEnhancedMovieDetails } from '../../services/movieApi';
+import useMovieDetails from '../../hooks/useMovieDetails';
 import MovieOverlay from './MovieOverlay';
 
 export default function MovieCard({ movie }) {
-  const [details, setDetails] = useState(null);
-  const [loading, setLoading] = useState(false);
   const [posterFailed, setPosterFailed] = useState(false);
   const { favorites, addFavorite, removeFavorite } = useFavorites();
+  const { details, loading, openDetails, closeDetails } = useMovieDetails();
   const saved = favorites.some(({ imdbID }) => imdbID === movie.imdbID);
-  const closeDetails = useCallback(() => setDetails(null), []);
-
-  async function openDetails() {
-    if (loading) return;
-    setLoading(true);
-    try {
-      setDetails(await getEnhancedMovieDetails(movie.imdbID));
-    } catch {
-      setDetails(movie);
-    } finally {
-      setLoading(false);
-    }
-  }
+  const title = movie.Year && movie.Year !== 'N/A' ? movie.Title + ' (' + movie.Year + ')' : movie.Title;
 
   return (
-    <article className="relative min-w-0 overflow-hidden rounded-xl border border-white/10 bg-gray-900">
+    <article className="movie-poster-card relative min-w-0 overflow-hidden rounded-xl border border-white/10 bg-gray-900">
       <button
         type="button"
-        aria-label={`View details for ${movie.Title}`}
+        aria-label={`View details for ${title}`}
         aria-busy={loading}
         aria-disabled={loading}
-        onClick={openDetails}
+        onClick={() => openDetails(movie)}
         className="group block w-full rounded-xl text-left focus-visible:outline-offset-[-3px]"
       >
         {movie.Poster && movie.Poster !== 'N/A' && !posterFailed ? (
@@ -54,7 +41,7 @@ export default function MovieCard({ movie }) {
       </button>
       <button
         type="button"
-        aria-label={`${saved ? 'Remove' : 'Save'} ${movie.Title} ${saved ? 'from' : 'to'} favorites`}
+        aria-label={`${saved ? 'Remove' : 'Save'} ${title} ${saved ? 'from' : 'to'} favorites`}
         aria-pressed={saved}
         onClick={() => saved ? removeFavorite(movie.imdbID) : addFavorite(movie)}
         className={`absolute right-2 top-2 grid h-11 w-11 place-items-center rounded-full text-xl ${saved ? 'bg-red-700' : 'bg-black/75 hover:bg-black'}`}

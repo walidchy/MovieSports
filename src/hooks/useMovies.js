@@ -19,7 +19,7 @@ export function useMovies() {
           : await getMoviesByCategory(id, 1, signal);
         if (!signal.aborted) setMovies((previous) => ({ ...previous, [id]: result.Search || [] }));
       } catch (error) {
-        if (!signal.aborted) setFailures((previous) => [...previous, error]);
+        if (!signal.aborted) setFailures((previous) => [...previous, { id, message: error.message }]);
       }
     })).then(() => {
       if (!signal.aborted) setLoading(false);

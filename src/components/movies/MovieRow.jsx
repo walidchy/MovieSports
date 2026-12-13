@@ -7,7 +7,7 @@ function posterStep(track) {
   return second ? second.offsetLeft - first.offsetLeft : 0;
 }
 
-export default function MovieRow({ title, movies }) {
+export default function MovieRow({ title, movies, onViewCollection }) {
   const titleId = useId();
   const trackId = useId();
   const section = useRef(null);
@@ -53,16 +53,17 @@ export default function MovieRow({ title, movies }) {
     <section ref={section} className="mb-8 min-w-0" aria-labelledby={titleId}>
       <header className="movie-row-heading">
         <h2 id={titleId} className="text-xl font-bold text-white md:text-2xl">{title}</h2>
-        {!(edges.start && edges.end) && <div className="movie-carousel-controls">
-          {!reduced && <button type="button" aria-controls={trackId} aria-label={(playing ? 'Pause ' : 'Auto-scroll ') + title}
+        <div className="movie-carousel-controls">
+          {onViewCollection && <button type="button" onClick={onViewCollection} aria-label={'See all ' + title}>See all <span aria-hidden="true">↗</span></button>}
+          {!(edges.start && edges.end) && !reduced && <button type="button" aria-controls={trackId} aria-label={(playing ? 'Pause ' : 'Auto-scroll ') + title}
             onClick={() => setPlaying(!playing)}>{playing ? 'Pause' : 'Auto-scroll'}</button>}
-          <div className="movie-carousel-navigation">
+          {!(edges.start && edges.end) && <div className="movie-carousel-navigation">
             <button type="button" aria-label={'Previous ' + title} aria-controls={trackId} aria-disabled={edges.start}
               onFocus={() => setPlaying(false)} onClick={() => !edges.start && move(-1)}>←</button>
             <button type="button" aria-label={'Next ' + title} aria-controls={trackId} aria-disabled={edges.end}
               onFocus={() => setPlaying(false)} onClick={() => !edges.end && move(1)}>→</button>
-          </div>
-        </div>}
+          </div>}
+        </div>
       </header>
       <div ref={track} id={trackId}
         className="movie-track"
@@ -81,7 +82,7 @@ export default function MovieRow({ title, movies }) {
         }}
       >
         {movies.map((movie, index) => (
-          <div key={movie.imdbID + '-' + index} className="w-32 shrink-0 snap-start sm:w-40">
+          <div key={movie.imdbID + '-' + index} className="movie-track-item w-32 shrink-0 snap-start sm:w-40">
             <MovieCard movie={movie} />
           </div>
         ))}
