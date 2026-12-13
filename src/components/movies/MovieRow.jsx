@@ -1,146 +1,91 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+﻿import React, { useEffect, useId, useRef, useState } from 'react';
 import MovieCard from './MovieCard';
-import { SkeletonCard } from '../common/Loading';
+import useCarouselPlayback from '../../hooks/useCarouselPlayback';
 
-const MovieRow = ({ title, movies, loading, onLoadMore }) => {
-  const scrollRef = useRef(null);
-  const [showLeftArrow, setShowLeftArrow] = useState(false);
-  const [showRightArrow, setShowRightArrow] = useState(false);
+function posterStep(track) {
+  const [first, second] = track.children;
+  return second ? second.offsetLeft - first.offsetLeft : 0;
+}
+
+export default function MovieRow({ title, movies }) {
+  const titleId = useId();
+  const trackId = useId();
+  const section = useRef(null);
+  const track = useRef(null);
+  const [edges, setEdges] = useState({ start: true, end: true });
+  const { playing, setPlaying, setHovered, reduced, active } = useCarouselPlayback(section);
+
+  const updateEdges = () => {
+    const { clientWidth, scrollLeft, scrollWidth } = track.current;
+    const start = scrollLeft < 2;
+    const end = scrollLeft + clientWidth >= scrollWidth - 2;
+    setEdges((previous) => previous.start === start && previous.end === end ? previous : { start, end });
+  };
 
   useEffect(() => {
-    const container = scrollRef.current;
-    const observer = new ResizeObserver(() => {
-      setShowLeftArrow(container.scrollLeft > 1);
-      setShowRightArrow(container.scrollLeft + container.clientWidth < container.scrollWidth - 1);
-    });
-    observer.observe(container);
+    const observer = new ResizeObserver(updateEdges);
+    observer.observe(track.current);
+    updateEdges();
     return () => observer.disconnect();
-  }, [movies, loading]);
+  }, [movies]);
 
-  const scroll = (direction) => {
-    const container = scrollRef.current;
-    if (!container) return;
-
-    const scrollAmount = container.clientWidth * 0.8;
-    const newScrollLeft = direction === 'left' 
-      ? container.scrollLeft - scrollAmount
-      : container.scrollLeft + scrollAmount;
-
-    container.scrollTo({
-      left: newScrollLeft,
-      behavior: 'smooth'
-    });
+  const move = (direction) => {
+    const node = track.current;
+    setPlaying(false);
+    const step = posterStep(node);
+    if (!step) return;
+    const count = Math.max(1, Math.floor(node.clientWidth / step));
+    node.scrollBy({ left: direction * count * step, behavior: reduced ? 'instant' : 'smooth' });
   };
 
-  const handleScroll = () => {
-    const container = scrollRef.current;
-    if (!container) return;
-
-    setShowLeftArrow(container.scrollLeft > 0);
-    setShowRightArrow(
-      container.scrollLeft < container.scrollWidth - container.clientWidth - 10
-    );
-
-    // Load more when near the end
-    if (onLoadMore && container.scrollLeft > container.scrollWidth - container.clientWidth - 200) {
-      onLoadMore();
-    }
-  };
+  useEffect(() => {
+    if (!active || (edges.start && edges.end)) return;
+    const timer = setInterval(() => {
+      const node = track.current;
+      if (node.scrollLeft + node.clientWidth >= node.scrollWidth - 2) {
+        node.scrollTo({ left: 0, behavior: 'instant' });
+      } else node.scrollBy({ left: posterStep(node), behavior: 'smooth' });
+    }, 4500);
+    return () => clearInterval(timer);
+  }, [active, edges.start, edges.end]);
 
   return (
-    <div className="mb-8 group">
-      {/* Row Title */}
-      <motion.h2
-        className="text-xl md:text-2xl font-bold text-white mb-4 px-4 md:px-8"
-        initial={{ opacity: 0, x: -20 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ duration: 0.5 }}
+    <section ref={section} className="mb-8 min-w-0" aria-labelledby={titleId}>
+      <header className="movie-row-heading">
+        <h2 id={titleId} className="text-xl font-bold text-white md:text-2xl">{title}</h2>
+        {!(edges.start && edges.end) && <div className="movie-carousel-controls">
+          {!reduced && <button type="button" aria-controls={trackId} aria-label={(playing ? 'Pause ' : 'Auto-scroll ') + title}
+            onClick={() => setPlaying(!playing)}>{playing ? 'Pause' : 'Auto-scroll'}</button>}
+          <div className="movie-carousel-navigation">
+            <button type="button" aria-label={'Previous ' + title} aria-controls={trackId} aria-disabled={edges.start}
+              onFocus={() => setPlaying(false)} onClick={() => !edges.start && move(-1)}>←</button>
+            <button type="button" aria-label={'Next ' + title} aria-controls={trackId} aria-disabled={edges.end}
+              onFocus={() => setPlaying(false)} onClick={() => !edges.end && move(1)}>→</button>
+          </div>
+        </div>}
+      </header>
+      <div ref={track} id={trackId}
+        className="movie-track"
+        onScroll={updateEdges}
+        onPointerEnter={(event) => event.pointerType === 'mouse' && setHovered(true)}
+        onPointerLeave={() => setHovered(false)}
+        onPointerDown={() => setPlaying(false)}
+        onFocus={() => setPlaying(false)}
+        tabIndex={edges.start && edges.end ? undefined : 0}
+        role="group"
+        aria-label={title + ' posters'}
+        onKeyDown={(event) => {
+          if (event.target !== event.currentTarget || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+          event.preventDefault();
+          move(event.key === 'ArrowLeft' ? -1 : 1);
+        }}
       >
-        {title}
-      </motion.h2>
-
-      {/* Movies Container */}
-      <div className="relative">
-        {/* Left Arrow */}
-        <AnimatePresence>
-          {showLeftArrow && (
-            <motion.button
-              onClick={() => scroll('left')}
-              aria-label={`Scroll ${title} left`}
-              className="absolute left-2 top-1/2 transform -translate-y-1/2 z-10 bg-black bg-opacity-70 text-white p-3 rounded-full hover:bg-opacity-90 transition-all duration-200"
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -20 }}
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.9 }}
-            >
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-              </svg>
-            </motion.button>
-          )}
-        </AnimatePresence>
-
-        {/* Right Arrow */}
-        <AnimatePresence>
-          {showRightArrow && (
-            <motion.button
-              onClick={() => scroll('right')}
-              aria-label={`Scroll ${title} right`}
-              className="absolute right-2 top-1/2 transform -translate-y-1/2 z-10 bg-black bg-opacity-70 text-white p-3 rounded-full hover:bg-opacity-90 transition-all duration-200"
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 20 }}
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.9 }}
-            >
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-              </svg>
-            </motion.button>
-          )}
-        </AnimatePresence>
-
-        {/* Movies Scroll Container */}
-        <motion.div
-          ref={scrollRef}
-          className="flex snap-x gap-3 overflow-x-auto px-4 py-2 sm:gap-4 md:px-8"
-          onScroll={handleScroll}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.5, delay: 0.2 }}
-        >
-          {loading && (!movies || movies.length === 0) ? (
-            // Loading Skeletons
-            [...Array(8)].map((_, index) => (
-              <SkeletonCard key={`skeleton-${index}`} className="flex-shrink-0 w-48 h-80" />
-            ))
-          ) : movies && movies.length > 0 ? (
-            // Movie Cards
-            movies.map((movie, index) => (
-              <div key={`${movie.imdbID}-${index}`} className="w-32 shrink-0 snap-start sm:w-40">
-                <MovieCard movie={movie} />
-              </div>
-            ))
-          ) : !loading ? (
-            // No Movies Message
-            <motion.div
-              className="flex-shrink-0 w-full flex items-center justify-center py-16"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.5 }}
-            >
-              <div className="text-center">
-                <span className="text-6xl mb-4 block">🎬</span>
-                <p className="text-gray-400">No movies found</p>
-              </div>
-            </motion.div>
-          ) : null}
-        </motion.div>
+        {movies.map((movie, index) => (
+          <div key={movie.imdbID + '-' + index} className="w-32 shrink-0 snap-start sm:w-40">
+            <MovieCard movie={movie} />
+          </div>
+        ))}
       </div>
-    </div>
+    </section>
   );
-};
-
-export default MovieRow;
+}

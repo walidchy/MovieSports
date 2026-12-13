@@ -116,12 +116,16 @@ export const clearSportsFavorites = (sport = null) => {
 };
 
 // Generate unique ID for sports items
-const generateSportsId = (item, sport) => {
+export const generateSportsId = (item, sport) => {
   switch (sport) {
     case 'football':
-      return `football_${item.fixture?.id || item.id || `${item.teams?.home?.name}_${item.teams?.away?.name}_${item.fixture?.date}`}`;
+      return typeof item.id === 'string' && item.id.startsWith('football_')
+        ? item.id
+        : `football_${item.fixture?.id || item.id || `${item.teams?.home?.name}_${item.teams?.away?.name}_${item.fixture?.date}`}`;
     case 'basketball':
-      return `basketball_${item.id || `${item.teams?.home?.name}_${item.teams?.visitors?.name}_${item.date?.start}`}`;
+      return typeof item.id === 'string' && item.id.startsWith('basketball_')
+        ? item.id
+        : `basketball_${item.id || `${item.teams?.home?.name}_${(item.teams?.away ?? item.teams?.visitors)?.name}_${typeof item.date === 'string' ? item.date : item.date?.start}`}`;
     case 'formula1':
       return `formula1_${item.round || item.raceName}_${item.season}_${item.Circuit?.circuitId || item.Circuit?.circuitName}`;
     default:

@@ -5,8 +5,11 @@ import {
   removeFromSportsFavorites, 
   isSportsFavorite, 
   clearSportsFavorites,
-  getAllSportsFavorites
+  getAllSportsFavorites,
+  generateSportsId,
 } from '../services/sportsLocalStorage';
+
+const favoritesChanged = 'sports-favorites-changed';
 
 export const useSportsFavorites = (sport = null) => {
   const [favorites, setFavorites] = useState({
@@ -18,17 +21,21 @@ export const useSportsFavorites = (sport = null) => {
 
   // Load favorites on mount
   useEffect(() => {
-    setLoading(true);
-    const savedFavorites = getSportsFavorites();
-    setFavorites(savedFavorites);
-    setLoading(false);
+    const sync = () => setFavorites(getSportsFavorites());
+    sync();
+    window.addEventListener(favoritesChanged, sync);
+    window.addEventListener('storage', sync);
+    return () => {
+      window.removeEventListener(favoritesChanged, sync);
+      window.removeEventListener('storage', sync);
+    };
   }, []);
 
   const addFavorite = async (item, sportType) => {
     setLoading(true);
     try {
-      const updatedFavorites = addToSportsFavorites(item, sportType);
-      setFavorites(updatedFavorites);
+      addToSportsFavorites(item, sportType);
+      window.dispatchEvent(new Event(favoritesChanged));
     } catch (error) {
       console.error('Error adding sports favorite:', error);
     } finally {
@@ -39,8 +46,8 @@ export const useSportsFavorites = (sport = null) => {
   const removeFavorite = (itemId, sportType) => {
     setLoading(true);
     try {
-      const updatedFavorites = removeFromSportsFavorites(itemId, sportType);
-      setFavorites(updatedFavorites);
+      removeFromSportsFavorites(itemId, sportType);
+      window.dispatchEvent(new Event(favoritesChanged));
     } catch (error) {
       console.error('Error removing sports favorite:', error);
     } finally {
@@ -60,8 +67,8 @@ export const useSportsFavorites = (sport = null) => {
   const clearAllFavorites = (sportType = null) => {
     setLoading(true);
     try {
-      const updatedFavorites = clearSportsFavorites(sportType);
-      setFavorites(updatedFavorites);
+      clearSportsFavorites(sportType);
+      window.dispatchEvent(new Event(favoritesChanged));
     } catch (error) {
       console.error('Error clearing sports favorites:', error);
     } finally {
@@ -71,20 +78,6 @@ export const useSportsFavorites = (sport = null) => {
 
   const checkIsFavorite = (item, sportType) => {
     return isSportsFavorite(item, sportType);
-  };
-
-  // Helper function to generate sports ID (same as in localStorage service)
-  const generateSportsId = (item, sportType) => {
-    switch (sportType) {
-      case 'football':
-        return `football_${item.fixture?.id || item.id || `${item.teams?.home?.name}_${item.teams?.away?.name}_${item.fixture?.date}`}`;
-      case 'basketball':
-        return `basketball_${item.id || `${item.teams?.home?.name}_${item.teams?.visitors?.name}_${item.date?.start}`}`;
-      case 'formula1':
-        return `formula1_${item.round || item.raceName}_${item.season}_${item.Circuit?.circuitId || item.Circuit?.circuitName}`;
-      default:
-        return `${sportType}_${Date.now()}_${Math.random()}`;
-    }
   };
 
   // Get favorites for specific sport or all

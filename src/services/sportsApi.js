@@ -38,9 +38,9 @@ const getCurrentYear = () => {
   return new Date().getFullYear();
 };
 
-async function getSchedule(api, path, params, label) {
+async function getSchedule(api, path, params, label, signal) {
   try {
-    const { data } = await api.get(path, { params });
+    const { data } = await api.get(path, { params, signal });
     if (!Array.isArray(data?.response) || Object.keys(data.errors ?? {}).length > 0) {
       throw new Error('Schedule unavailable');
     }
@@ -50,8 +50,8 @@ async function getSchedule(api, path, params, label) {
   }
 }
 
-export const getFootballFixtures = (date = getCurrentDate()) =>
-  getSchedule(footballApi, '/fixtures', { date }, 'football fixtures');
+export const getFootballFixtures = (date = getCurrentDate(), signal) =>
+  getSchedule(footballApi, '/fixtures', { date }, 'football fixtures', signal);
 
 export const getFootballStandings = async () => {
   try {
@@ -69,8 +69,8 @@ export const getFootballStandings = async () => {
 };
 
 // Basketball Functions
-export const getNBAGames = (date = getCurrentDate()) =>
-  getSchedule(basketballApi, '/games', { date, league: 12 }, 'NBA games');
+export const getNBAGames = (date = getCurrentDate(), signal) =>
+  getSchedule(basketballApi, '/games', { date, league: 12 }, 'NBA games', signal);
 
 export const getNBAStandings = async () => {
   try {
