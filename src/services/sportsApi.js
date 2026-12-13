@@ -1,25 +1,6 @@
 import axios from 'axios';
 
-const API_KEY = '00c4fc2ac0816d7876aa580cfbf8e219';
-
-// Create axios instances for each sport
-const footballApi = axios.create({
-  baseURL: 'https://v3.football.api-sports.io',
-  timeout: 10000,
-  headers: {
-    'x-apisports-key': API_KEY,
-    'Content-Type': 'application/json'
-  }
-});
-
-const basketballApi = axios.create({
-  baseURL: 'https://v1.basketball.api-sports.io',
-  timeout: 10000,
-  headers: {
-    'x-apisports-key': API_KEY,
-    'Content-Type': 'application/json'
-  }
-});
+const protectedApi = axios.create({ timeout: 10000 });
 
 const formulaOneApi = axios.create({
   baseURL: 'https://api.jolpi.ca/ergast/f1',
@@ -38,9 +19,9 @@ const getCurrentYear = () => {
   return new Date().getFullYear();
 };
 
-async function getSchedule(api, path, params, label) {
+async function getSchedule(path, params, label) {
   try {
-    const { data } = await api.get(path, { params });
+    const { data } = await protectedApi.get(path, { params });
     if (!Array.isArray(data?.response) || Object.keys(data.errors ?? {}).length > 0) {
       throw new Error('Schedule unavailable');
     }
@@ -51,16 +32,11 @@ async function getSchedule(api, path, params, label) {
 }
 
 export const getFootballFixtures = (date = getCurrentDate()) =>
-  getSchedule(footballApi, '/fixtures', { date }, 'football fixtures');
+  getSchedule('/api/football-fixtures', { date }, 'football fixtures');
 
 export const getFootballStandings = async () => {
   try {
-    const response = await footballApi.get('/standings', {
-      params: {
-        league: 39, // Premier League
-        season: 2024
-      }
-    });
+    const response = await protectedApi.get('/api/football-standings');
     return response.data.response?.[0]?.league?.standings?.[0] || [];
   } catch (error) {
     console.error('Football Standings Error:', error);
@@ -70,16 +46,11 @@ export const getFootballStandings = async () => {
 
 // Basketball Functions
 export const getNBAGames = (date = getCurrentDate()) =>
-  getSchedule(basketballApi, '/games', { date, league: 12 }, 'NBA games');
+  getSchedule('/api/nba-games', { date }, 'NBA games');
 
 export const getNBAStandings = async () => {
   try {
-    const response = await basketballApi.get('/standings', {
-      params: {
-        league: 12, // NBA
-        season: '2024-2025'
-      }
-    });
+    const response = await protectedApi.get('/api/nba-standings');
     return response.data.response || [];
   } catch (error) {
     console.error('NBA Standings Error:', error);
