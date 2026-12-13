@@ -77,8 +77,13 @@ export default function SchedulePage({ title, noun, load, normalize, renderMatch
       </div>
       {loading ? <p className="sport-notice" role="status">Loading {noun}…</p>
         : error ? <div className="sport-notice" role="alert">
-          <p>Could not load {noun} for this date.</p>
-          <button className="sport-control" type="button" onClick={() => setRequest((value) => value + 1)}>Try again</button>
+          {error.code === 'DATE_UNAVAILABLE' ? <>
+            <p>{error.message}</p>
+            {date !== today && <button className="sport-control" type="button" onClick={() => update('date', '')}>Go to today</button>}
+          </> : <>
+            <p>Could not load {noun} for this date.</p>
+            <button className="sport-control" type="button" onClick={() => setRequest((value) => value + 1)}>Try again</button>
+          </>}
         </div>
         : <>
           <p className="sport-count" role="status">
