@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { BrowserRouter as Router, Link, Routes, Route } from 'react-router-dom';
 import { MotionConfig } from 'framer-motion';
 import Header from './components/common/Header';
@@ -9,12 +9,24 @@ import Favorites from './pages/Favorites';
 import SportsFavorites from './pages/SportsFavorites';
 import F1DashboardPage from './pages/F1Dashboard';
 
+function DemoNotice() {
+  const [notice, setNotice] = useState('');
+  useEffect(() => {
+    fetch('/api/catalog?feed=mode').then(response => response.json()).then(mode => {
+      const feeds = [!mode.movies && 'movies', !mode.sports && 'football and basketball'].filter(Boolean);
+      if (feeds.length) setNotice('Fictional demo data for ' + feeds.join(', ') + '.');
+    }).catch(() => setNotice('Catalog unavailable. Start the API or use npm run dev.'));
+  }, []);
+  return notice && <p className="bg-slate-900 px-4 py-2 text-center text-sm text-amber-200" role="status">{notice}</p>;
+}
+
 export default function App() {
   return (
     <Router>
       <MotionConfig reducedMotion="user">
         <div className="flex min-h-screen flex-col bg-black text-white">
           <Header />
+          <DemoNotice />
           <main className="flex-1">
             <Routes>
               <Route path="/" element={<Movies />} />
