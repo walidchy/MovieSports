@@ -1,22 +1,15 @@
 import axios from 'axios';
-import { API_KEYS, API_URLS } from '../utils/constants';
 
-const movieApi = axios.create({
-  baseURL: API_URLS.OMDB,
-  timeout: 10000,
-  params: {
-    apikey: API_KEYS.OMDB
-  }
-});
+const movieApi = axios.create({ timeout: 10000, params: { feed: 'movies' } });
 
 // Search movies by title
-export const searchMovies = async (query, page = 1, signal) => {
+export const searchMovies = async (query, page = 1, signal, category) => {
   let response;
   try {
-    response = await movieApi.get('/', {
+    response = await movieApi.get('/api/catalog', {
       signal,
       params: {
-        s: query,
+        s: query, category,
         page,
         type: 'movie'
       }
@@ -35,7 +28,7 @@ export const searchMovies = async (query, page = 1, signal) => {
 // Get movie details by ID
 export const getMovieDetails = async (imdbID, signal) => {
   try {
-    const { data } = await movieApi.get('/', {
+    const { data } = await movieApi.get('/api/catalog', {
       params: { i: imdbID, plot: 'full' },
       signal,
     });
@@ -70,13 +63,13 @@ export const getMoviesByCategory = async (category, page = 1, signal) => {
 
   const searchTerms = categorySearchTerms[category] || ['movie'];
   const term = searchTerms[new Date().getUTCDate() % searchTerms.length];
-  return searchMovies(term, page, signal);
+  return searchMovies(term, page, signal, category);
 };
 
 // Get popular movies (trending)
 export const getTrendingMovies = async (signal) => {
   const searches = ['dune', 'batman', 'interstellar'];
-  const requests = await Promise.allSettled(searches.map((term) => searchMovies(term, 1, signal)));
+  const requests = await Promise.allSettled(searches.map((term) => searchMovies(term, 1, signal, 'trending')));
   const lists = requests.filter((result) => result.status === 'fulfilled').map(({ value }) => value.Search ?? []);
   if (!lists.length) throw requests[0].reason;
   const longest = Math.max(...lists.map((movies) => movies.length));

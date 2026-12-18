@@ -1,4 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+  "rewrites": [
+    { "source": "/football", "destination": "/index.html" },
+    { "source": "/basketball", "destination": "/index.html" },
+    { "source": "/formula1", "destination": "/index.html" },
+    { "source": "/favorites", "destination": "/index.html" },
+    { "source": "/sports-favorites", "destination": "/index.html" }
+  ]
 }

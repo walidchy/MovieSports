@@ -1,22 +1,38 @@
 # MovieSports
 
-Browse movies, follow football, basketball, and Formula 1, and save movies or games to your favorites. Favorites are stored in your browser.
+[Open the demo](https://movie-sports.vercel.app/) or run locally to search movies, browse schedules and save favorites in the current browser.
 
-## Run locally
+## Start with no keys
+
+Use Git, Node.js 22 or 24 and npm.
 
 ```sh
+git clone https://github.com/walidchy/MovieSports.git
+cd MovieSports
 npm ci
 npm run dev
 ```
 
-Open the Vite URL shown in the terminal. Movie searches use OMDb. Football and basketball data comes from the providers configured in `src/services/sportsApi.js`. The Formula 1 race calendar and driver standings use the [Jolpica F1 API](https://github.com/jolpica/jolpica-f1/blob/main/docs/README.md).
+Open the Vite URL, normally http://127.0.0.1:5173. Search for **Last Light**, open its details and save it. Visit Football or Basketball, change the date and check your saved games. A banner identifies fictional feeds. Formula 1 uses the public Jolpica service and needs an internet connection.
 
-## Checks
+## Optional live data
+
+Copy `.env.example` to `.env.local`. Set either or both server variables and restart Vite.
+
+| Variable | Enables |
+| --- | --- |
+| `OMDB_API_KEY` | [OMDb](https://www.omdbapi.com/) movie search and details |
+| `SPORTS_API_KEY` | [API-Sports](https://api-sports.io/) football fixtures and NBA schedules for dates covered by your plan |
+
+Keep credentials on the server. Never prefix them with `VITE_`. Provider failures are shown as errors. Missing keys select the bundled samples in `server/demo.js`.
+
+## Checks and deployment
 
 ```sh
 npm run lint
+node --test
 npm run build
 npm run preview
 ```
 
-Vercel uses `vercel.json` to serve the app when someone opens or refreshes a route such as `/football`. Configure the same fallback to `index.html` if you host `dist` elsewhere.
+React routes live in `src/App.jsx`, pages in `src/pages/`, and data clients in `src/services/`. Vite mounts the same catalog handler during development and preview. On Vercel deploy the repository root with the optional variables above. Other hosts must serve `api/catalog.js` at `/api/catalog` alongside `dist/` and route page refreshes to `index.html`. Set request limits before offering paid feeds to the public.
