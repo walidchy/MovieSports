@@ -16,6 +16,7 @@ function FeatureArtwork({ movie }) {
 }
 
 export default function FeaturedCarousel({ movies }) {
+  const [failedBackdrop, setFailedBackdrop] = useState(null);
   const [movieId, setMovieId] = useState(null);
   const section = useRef(null);
   const choices = useRef(null);
@@ -47,6 +48,7 @@ export default function FeaturedCarousel({ movies }) {
 
   if (!movie) return null;
 
+  const backdrop = movie.Backdrop && movie.Backdrop !== failedBackdrop;
   const saved = favorites.some(({ imdbID }) => imdbID === movie.imdbID);
   const select = (index) => {
     setPlaying(false);
@@ -80,11 +82,13 @@ export default function FeaturedCarousel({ movies }) {
           const deltaY = touch.clientY - start.clientY;
           if (Math.abs(deltaX) > Math.max(45, Math.abs(deltaY))) select(current + (deltaX < 0 ? 1 : -1));
         }}>
-        <img src={movie.Poster} alt="" className="feature-atmosphere" aria-hidden="true" />
+        <img key={movie.imdbID} src={backdrop ? movie.Backdrop : movie.Poster} alt=""
+          className={backdrop ? 'feature-panorama' : 'feature-atmosphere'}
+          onError={() => setFailedBackdrop(movie.Backdrop)} fetchpriority="high" />
         <div className="feature-heading">
-          <p className="feature-label">Spotlight</p>
+          <p className="feature-label">In the spotlight</p>
           <h2 aria-live={playing && !reduced ? 'off' : 'polite'}>{movie.Title}</h2>
-          <p className="feature-year">{movie.Year}</p>
+          <p className="feature-year">{[movie.Year, movie.Genre, movie.Runtime].filter(Boolean).join('  ·  ')}</p>
           <div className="feature-actions">
             <button type="button" className="film-button film-button-primary" aria-busy={loading}
               onClick={() => { setPlaying(false); openDetails(movie); }}>
@@ -96,7 +100,7 @@ export default function FeaturedCarousel({ movies }) {
             </button>
           </div>
         </div>
-        <FeatureArtwork key={movie.imdbID + movie.Poster} movie={movie} />
+        {!backdrop && <FeatureArtwork key={movie.imdbID + movie.Poster} movie={movie} />}
       </div>
       {total > 1 && <div className="feature-rail">
         <div ref={choices} className="feature-choices" aria-label="Select a featured movie" role="group">

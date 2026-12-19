@@ -311,3 +311,27 @@
   .feature-actions .film-button { padding-inline: .55rem; }
   .film-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+.feature-panorama {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 85%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 35%;
+  z-index: -2;
+}
+.feature-stage:has(.feature-panorama) {
+  background: #101218;
+  min-height: clamp(23rem, 34vw, 32rem);
+}
+.feature-stage:has(.feature-panorama)::before {
+  background: linear-gradient(90deg, #101218 15%, #101218c9 31%, transparent 75%),
+    linear-gradient(0deg, #101218c7, transparent 62%);
+}
+.feature-label { display: flex; align-items: center; gap: .75rem; letter-spacing: .18em; }
+.feature-label::before { content: ''; width: 2rem; height: 2px; background: currentColor; }
+.feature-heading h2 { text-wrap: balance; line-height: .98; letter-spacing: -.06em; }
+@media (prefers-reduced-motion: no-preference) {
+  .feature-panorama { animation: feature-reveal .5s ease-out; }
+}
