@@ -8,27 +8,44 @@ async function call(query, env = {}) {
   return res;
 }
 
-test('sample search and favorites work without keys', async () => {
-  const { data } = await call('feed=movies&s=light');
-  assert.equal(data.Search.length, 1);
+test('keyless searches and detail requests return provider records', async t => {
+  const meta = { name: 'Dune', id: 'tt1160419', genres: ['Sci-Fi'] };
+  t.mock.method(globalThis, 'fetch', async url => {
+    assert.equal(new URL(url).hostname, 'v3-cinemeta.strem.io');
+    return Response.json(url.includes('/catalog/') ? { metas: [meta] } : { meta });
+  });
+  const { data } = await call('feed=movies&s=Dune');
   const details = await call('feed=movies&i=' + data.Search[0].imdbID);
-  assert.equal(details.data.Title, 'Last Light');
-  assert.ok(details.data.Plot);
+  assert.equal(details.data.Title, 'Dune');
+  assert.equal(details.data.Genre, 'Sci-Fi');
 });
 
-test('both sample schedules honor the chosen day and invalid requests fail', async () => {
+test('keyless schedules preserve home order and hide pregame scores', async t => {
+  t.mock.method(globalThis, 'fetch', async url => {
+    assert.match(url, /dates=20260310$/);
+    const competitors = ['away', 'home'].map(homeAway => ({ homeAway, team: { name: homeAway }, score: '0' }));
+    return Response.json({ events: [{ id: 1, date: '2026-03-10', competitions: [{ competitors }],
+      status: { type: { state: 'pre' } } }] });
+  });
   for (const feed of ['football', 'basketball']) {
     const { data } = await call('feed=' + feed + '&date=2026-03-10');
     const game = data.response[0];
-    assert.equal((game.fixture ?? game).date.slice(0, 10), '2026-03-10');
+    assert.equal(game.teams.home.name, 'home');
+    assert.equal(game.goals ? game.goals.home : game.scores.home.total, null);
   }
+});
+
+test('invalid requests fail and outages never produce invented data', async t => {
+  t.mock.method(globalThis, 'fetch', async () => new Response(null, { status: 503 }));
+  assert.equal((await call('feed=movies&s=Dune')).statusCode, 502);
+  assert.equal((await call('feed=movies&i=demo-1')).statusCode, 400);
   assert.equal((await call('feed=football')).statusCode, 400);
   assert.equal((await call('feed=other')).statusCode, 400);
 });
 
 test('mode reports availability without disclosing credentials', async () => {
   const { data } = await call('feed=mode', { OMDB_API_KEY: 'local-test' });
-  assert.deepEqual(data, { movies: true, sports: false });
+  assert.deepEqual(data, { movies: 'OMDb', sports: 'ESPN' });
 });
 
 test('configured feeds forward only allowed parameters to their providers', async t => {

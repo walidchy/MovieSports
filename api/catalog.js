@@ -1,4 +1,5 @@
-import { sampleMovies, sampleSchedule } from '../server/demo.js';
+import { movieCatalog } from '../server/cinemeta.js';
+import { scoreboard } from '../server/scoreboard.js';
 
 export async function serveCatalog(req, res, env) {
   function send(status, data) {
@@ -11,21 +12,31 @@ export async function serveCatalog(req, res, env) {
   const { feed, date, s, i } = query;
   const movies = env.OMDB_API_KEY?.trim();
   const sports = env.SPORTS_API_KEY?.trim();
-  if (feed === 'mode') return send(200, { movies: !!movies, sports: !!sports });
+  if (feed === 'mode') return send(200, { movies: movies ? 'OMDb' : 'Cinemeta', sports: sports ? 'API-Sports' : 'ESPN' });
+
+  async function fromPublic(request) {
+    try {
+      const data = await request;
+      res.setHeader('Cache-Control', 'public, s-maxage=' + (feed === 'movies' ? 300 : 60));
+      return send(200, data);
+    } catch {
+      return send(502, { error: 'Provider unavailable' });
+    }
+  }
 
   let url;
   const headers = {};
   if (feed === 'movies') {
-    if (i ? !/^(tt\d{5,12}|demo-\d+)$/.test(i) : !s?.trim() || s.length > 120) {
+    if (i ? !/^(tt\d{5,12})$/.test(i) : !s?.trim() || s.length > 120) {
       return send(400, { error: 'Invalid movie request' });
     }
-    if (!movies || i?.startsWith('demo-')) return send(200, sampleMovies(query));
+    if (!movies) return fromPublic(movieCatalog(query));
     url = new URL('https://www.omdbapi.com/');
     url.search = new URLSearchParams({
       apikey: movies, ...(i ? { i, plot: 'full' } : { s, type: 'movie', page: /^([1-9]\d{0,2}|1000)$/.test(query.page) ? query.page : '1' }),
     });
   } else if (['basketball', 'football'].includes(feed) && /^\d{4}-\d{2}-\d{2}$/.test(date)) {
-    if (!sports) return send(200, sampleSchedule(feed, date));
+    if (!sports) return fromPublic(scoreboard(feed, date));
     url = new URL(feed === 'football' ? 'https://v3.football.api-sports.io/fixtures'
       : 'https://v1.basketball.api-sports.io/games');
     url.searchParams.set('date', date);
