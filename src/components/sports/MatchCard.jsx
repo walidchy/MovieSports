@@ -48,7 +48,7 @@ export default function MatchCard({ match, original, sport }) {
     <div className="sport-card-footer">
       <time dateTime={match.date}>{date}</time>
       <div className="record-actions">
-        <button type="button" className="record-button" onClick={() => setOpen(true)}>Details <span aria-hidden="true">↗</span></button>
+        <button type="button" className="record-button" onClick={() => setOpen(true)}>Details</button>
         <button type="button" className="record-button record-favorite" aria-label={'Favorite ' + title} aria-pressed={saved}
           onClick={() => toggleFavorite(original)}><span aria-hidden="true">{saved ? '♥' : '♡'}</span></button>
       </div>

@@ -88,7 +88,7 @@ export default function FeaturedCarousel({ movies }) {
           <div className="feature-actions">
             <button type="button" className="film-button film-button-primary" aria-busy={loading}
               onClick={() => { setPlaying(false); openDetails(movie); }}>
-              {loading ? 'Loading details…' : 'Movie details'}<span aria-hidden="true">↗</span>
+              {loading ? 'Loading details…' : 'Movie details'}
             </button>
             <button type="button" className="film-button film-button-subtle" aria-pressed={saved}
               onClick={() => saved ? removeFavorite(movie.imdbID) : addFavorite(movie)}>
