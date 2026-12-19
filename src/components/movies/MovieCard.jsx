@@ -1,3 +1,4 @@
+import { Heart, Star } from 'lucide-react';
 import React, { useState } from 'react';
 import { useFavorites } from '../../hooks/useFavorites';
 import useMovieDetails from '../../hooks/useMovieDetails';
@@ -29,7 +30,7 @@ export default function MovieCard({ movie }) {
           <h3 className="line-clamp-2 min-h-[2.5em] text-sm font-semibold leading-tight">{movie.Title}</h3>
           <div className="film-card-meta">
             <p>{loading ? 'Loading details…' : movie.Year}</p>
-            {!loading && movie.imdbRating && movie.imdbRating !== 'N/A' && <span className="film-card-rating" aria-label={'IMDb rating ' + movie.imdbRating}>★ {movie.imdbRating}</span>}
+            {!loading && movie.imdbRating && movie.imdbRating !== 'N/A' && <span className="film-card-rating" aria-label={'IMDb rating ' + movie.imdbRating}><Star aria-hidden="true" size="1em" className="inline-block" /> {movie.imdbRating}</span>}
           </div>
         </div>
       </button>
@@ -40,7 +41,7 @@ export default function MovieCard({ movie }) {
         onClick={() => saved ? removeFavorite(movie.imdbID) : addFavorite(movie)}
         className="film-card-save"
       >
-        <span aria-hidden="true">{saved ? '♥' : '♡'}</span>
+        <span aria-hidden="true"><Heart aria-hidden="true" size="1em" className="inline-block" fill={saved ? "currentColor" : "none"} /></span>
       </button>
       {details && <MovieOverlay movie={details} onClose={closeDetails} />}
     </article>

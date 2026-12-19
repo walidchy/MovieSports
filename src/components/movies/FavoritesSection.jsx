@@ -1,3 +1,4 @@
+import { Heart, HeartCrack, Lightbulb, BarChart3 } from 'lucide-react';
 import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useFavorites } from '../../hooks/useFavorites';
@@ -48,7 +49,6 @@ const FavoritesSection = () => {
   const stats = useMemo(() => {
     if (favorites.length === 0) return null;
 
-    console.log('📊 Calculating stats for favorites:', favorites);
 
     // Parse years more robustly
     const years = favorites
@@ -120,7 +120,6 @@ const FavoritesSection = () => {
       totalRuntime: totalMinutes
     };
 
-    console.log('📊 Calculated stats:', calculatedStats);
     return calculatedStats;
   }, [favorites]);
 
@@ -164,7 +163,7 @@ const FavoritesSection = () => {
               className="text-4xl md:text-6xl font-bold mb-4"
               variants={itemVariants}
             >
-              ❤️ <span className="text-red-600">My</span> Favorites
+              <Heart aria-hidden="true" size="1em" className="inline-block" /> <span className="text-red-600">My</span> Favorites
             </motion.h1>
             <motion.p 
               className="text-gray-400 text-lg md:text-xl max-w-2xl mx-auto"
@@ -295,7 +294,7 @@ const FavoritesSection = () => {
                   ease: "easeInOut"
                 }}
               >
-                <div className="text-8xl mb-4">💔</div>
+                <div className="text-8xl mb-4"><HeartCrack aria-hidden="true" size="1em" className="inline-block" /></div>
               </motion.div>
               
               <h3 className="text-2xl font-bold mb-4 text-gray-300">No favorite movies yet</h3>
@@ -307,7 +306,7 @@ const FavoritesSection = () => {
                 className="bg-gradient-to-r from-red-600 to-pink-600 rounded-lg p-6 max-w-lg mx-auto"
                 whileHover={{ scale: 1.02 }}
               >
-                <h4 className="text-lg font-semibold mb-2">💡 Pro Tip</h4>
+                <h4 className="text-lg font-semibold mb-2"><Lightbulb aria-hidden="true" size="1em" className="inline-block" /> Pro Tip</h4>
                 <p className="text-sm text-gray-200">
                   Browse through our movie categories and add your favorites to create your own personalized watchlist!
                 </p>
@@ -354,7 +353,7 @@ const FavoritesSection = () => {
                   transition={{ duration: 0.5, delay: 0.3 }}
                 >
                   <h3 className="text-2xl font-bold mb-6 text-center">
-                    📊 Your Collection Stats
+                    <BarChart3 aria-hidden="true" size="1em" className="inline-block" /> Your Collection Stats
                   </h3>
                   
                   <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">

@@ -1,3 +1,4 @@
+import { Heart } from 'lucide-react';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useMovies, useMovieSearch } from '../hooks/useMovies';
@@ -76,7 +77,7 @@ export default function Movies() {
           <div className="movies-tools">
             <SearchBar value={query} onChange={setQuery} onSearch={handleSearch} placeholder="Search movies by title" />
             <Link to="/favorites" className="film-button film-button-subtle" aria-label="Saved movies">
-              <span aria-hidden="true">♡</span>
+              <span aria-hidden="true"><Heart aria-hidden="true" size="1em" className="inline-block" /></span>
               <span className="saved-label-wide">Saved movies</span><span className="saved-label-compact">Saved</span>
             </Link>
           </div>

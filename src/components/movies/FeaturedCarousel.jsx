@@ -1,3 +1,4 @@
+import { Plus, Check } from 'lucide-react';
 import React, { useEffect, useRef, useState } from 'react';
 import useCarouselPlayback from '../../hooks/useCarouselPlayback';
 import useMovieDetails from '../../hooks/useMovieDetails';
@@ -96,7 +97,7 @@ export default function FeaturedCarousel({ movies }) {
             </button>
             <button type="button" className="film-button film-button-subtle" aria-pressed={saved}
               onClick={() => saved ? removeFavorite(movie.imdbID) : addFavorite(movie)}>
-              <span aria-hidden="true">{saved ? '✓' : '+'}</span>{saved ? 'Saved' : 'Save movie'}
+              <span aria-hidden="true">{saved ? <Check aria-hidden="true" size="1em" className="inline-block" /> : <Plus aria-hidden="true" size="1em" className="inline-block" />}</span>{saved ? 'Saved' : 'Save movie'}
             </button>
           </div>
         </div>
