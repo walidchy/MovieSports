@@ -20,7 +20,7 @@ export default function Header() {
 
   return (
     <header
-      className="sticky top-0 z-40 border-b border-white/10 bg-black/95 backdrop-blur"
+      className="sticky top-0 z-40 border-b border-white/10 bg-[#0b0d11]/95 backdrop-blur"
       onKeyDown={(event) => {
         if (event.key === 'Escape' && open) {
           setOpen(false);
@@ -28,9 +28,9 @@ export default function Header() {
         }
       }}
     >
-      <div className="container mx-auto flex flex-wrap items-center justify-between gap-x-4 px-4 py-3">
+      <div className="w-[93%] max-w-[86rem] mx-auto flex flex-wrap items-center justify-between gap-x-4 py-3">
         <Link to="/" aria-label="MovieSports home" className="rounded-lg">
-          <Logo size="small" />
+          <Logo />
         </Link>
         <button
           ref={toggle}
@@ -55,7 +55,7 @@ export default function Header() {
               onClick={() => setOpen(false)}
               className={({ isActive }) =>
                 `flex min-h-[44px] items-center rounded-lg px-3 text-sm font-medium ${isActive
-                  ? 'bg-red-700 text-white'
+                  ? 'bg-amber-300/10 text-amber-200 ring-1 ring-inset ring-amber-200/20'
                   : 'text-gray-300 hover:bg-white/10 hover:text-white'}`
               }
             >
