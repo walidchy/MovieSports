@@ -187,7 +187,7 @@ const FavoritesSection = () => {
                 {stats && stats.totalRuntime > 0 && (
                   <div className="bg-blue-600/20 border border-blue-600/30 rounded-lg px-4 py-2">
                     <span className="text-blue-400 font-semibold">
-                      {Math.round(stats.totalRuntime / 60)}h {stats.totalRuntime % 60}m total runtime
+                      {Math.floor(stats.totalRuntime / 60)}h {stats.totalRuntime % 60}m total runtime
                     </span>
                   </div>
                 )}
@@ -413,7 +413,7 @@ const FavoritesSection = () => {
                       whileHover={{ scale: 1.02, y: -2 }}
                     >
                       <div className="text-2xl font-bold text-orange-400 mb-2">
-                        {Math.round(stats.totalRuntime / 60)}h
+                        {Math.floor(stats.totalRuntime / 60)}h {stats.totalRuntime % 60}m
                       </div>
                       <div className="text-gray-400 text-sm">Total Runtime</div>
                     </motion.div>
