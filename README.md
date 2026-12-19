@@ -2,6 +2,12 @@
 
 [Open the demo](https://movie-sports.vercel.app/) or run locally to search movies, browse schedules and save favorites in the current browser.
 
+## Explore the sample feeds
+
+Switch between the film spotlight, football fixtures and NBA schedules. The sample records are fictional. Saved films stay in the current browser.
+
+![MovieSports spotlight with bundled movie data](docs/screenshots/home.webp)
+
 ## Start with no keys
 
 Use Git, Node.js 22 or 24 and npm.
