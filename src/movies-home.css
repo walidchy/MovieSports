@@ -1,17 +1,17 @@
 .movies-home {
   --film-ink: #f8f5ee;
   --film-muted: #c0bbc5;
-  --film-accent: #f6d278;
-  --film-border: #37323d;
+  --film-accent: #ffcc57;
+  --film-border: #333942;
   min-height: 100vh;
-  background: radial-gradient(ellipse 58rem 32rem at 12% 0%, #242030 0%, #13121b 57%, #0f1016 100%);
+  background: #0b0d11;
   color: var(--film-ink);
 }
 
 .movies-frame {
   width: min(100% - clamp(1.5rem, 7vw, 6.5rem), 86rem);
   margin-inline: auto;
-  padding-block: clamp(1.25rem, 4vw, 2.7rem) 4rem;
+  padding-block: clamp(1rem, 2.5vw, 2rem) 4rem;
 }
 
 .movies-masthead {
@@ -25,7 +25,7 @@
 
 .movies-masthead h1 {
   color: var(--film-ink);
-  font-size: clamp(1.9rem, 4vw, 3.25rem);
+  font-size: clamp(1.7rem, 3vw, 2.45rem);
   line-height: 1.05;
   font-weight: 760;
   letter-spacing: -.055em;
@@ -44,9 +44,9 @@
   flex: 1 1 14rem;
   align-items: center;
   min-width: 0;
-  border: 1px solid #50495a;
+  border: 1px solid #333942;
   border-radius: .7rem;
-  background: #201d2a;
+  background: #171b22;
 }
 
 .film-search:focus-within { outline: 2px solid var(--film-accent); outline-offset: 2px; }
@@ -92,7 +92,7 @@
 }
 .film-button-primary { background: var(--film-accent); color: #232018; }
 .film-button-primary:hover { background: #ffe4a2; }
-.film-button-subtle { border-color: #575063; background: #211e2b; color: var(--film-ink); }
+.film-button-subtle { border-color: #333942; background: #171b22; color: var(--film-ink); }
 .film-button-subtle:hover, .film-button-subtle[aria-pressed="true"] { border-color: #c1a372; background: #302837; }
 .film-button span { font-size: 1.08rem; line-height: 1; }
 .film-button :is(.saved-label-wide, .saved-label-compact) { font-size: inherit; line-height: inherit; }
@@ -102,9 +102,9 @@
 
 .movie-feature {
   overflow: hidden;
-  border: 1px solid #433846;
+  border: 1px solid #333942;
   border-radius: 1.2rem;
-  background: #191824;
+  background: #171b22;
 }
 
 .feature-stage {
@@ -210,7 +210,7 @@
   background: #282435;
 }
 .feature-choices button:hover { border-color: #ab97a9; background: #343044; }
-.feature-choices button[aria-pressed="true"] { border-color: #d8b667; background: #3b3039; }
+.feature-choices button[aria-pressed="true"] { border-color: #d8b667; background: #392f1c; }
 .feature-choices img { width: 26px; height: 39px; flex-shrink: 0; object-fit: cover; border-radius: .2rem; color: transparent; background: #393345; }
 .feature-choices button > span { display: grid; min-width: 0; gap: .15rem; }
 .feature-choices strong { overflow: hidden; color: var(--film-ink); font-size: .76rem; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
@@ -279,10 +279,10 @@
 .movies-home .movie-row-heading { padding-inline: 0; }
 .movies-home .movie-track { gap: clamp(.55rem, 1.5vw, .95rem); padding-inline: 0; scroll-padding-inline: 0; }
 .movies-home .movie-track-item { width: clamp(8rem, 16vw, 12.4rem); }
-.movies-home .movie-carousel-controls button { border-color: #4b4157; background: #221d2d; color: var(--film-ink); }
+.movies-home .movie-carousel-controls button { border-color: #333942; background: #171b22; color: var(--film-ink); }
 .movies-home .movie-carousel-controls button:hover:not([aria-disabled="true"]) { background: #393149; }
-.movies-home .movie-poster-card { border-color: #383141; background: #1e1a27; }
-.movies-home .movie-poster-card:hover { border-color: #976f77; }
+.movies-home .movie-poster-card { border-color: #333942; background: #171b22; }
+.movies-home .movie-poster-card:hover { border-color: var(--film-accent); }
 .movies-home .movie-poster-card img { background: #2b2634; }
 .movies-home .movie-poster-card [aria-pressed="true"] { background: var(--film-accent); color: #251d17; }
 
@@ -335,3 +335,10 @@
 @media (prefers-reduced-motion: no-preference) {
   .feature-panorama { animation: feature-reveal .5s ease-out; }
 }
+
+.feature-rail { background: #11141a; border-color: var(--film-border); }
+.feature-choices button:not([aria-pressed="true"]) { background: transparent; border-color: transparent; }
+.feature-choices button:hover:not([aria-pressed="true"]) { background: #252a32; }
+.feature-choices button[aria-pressed="true"] { box-shadow: inset 0 -2px var(--film-accent); }
+.collection-nav button { border-radius: 2rem; }
+.film-button-primary { padding-inline: 1.4rem; }
