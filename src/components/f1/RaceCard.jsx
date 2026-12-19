@@ -1,3 +1,4 @@
+import { Heart } from 'lucide-react';
 import React, { useState } from 'react';
 import DetailDialog, { DetailFacts, DetailLink } from '../common/DetailDialog';
 import { raceDate, raceTimestamp } from '../../utils/schedule';
@@ -35,7 +36,7 @@ export default function RaceCard({ race, next = false, saved, onSave }) {
       <div className="record-actions">
         <button type="button" className="record-button" onClick={() => setOpen(true)}>Race details</button>
         <button type="button" className="record-button record-favorite" aria-label={'Favorite ' + race.raceName}
-          aria-pressed={saved} onClick={onSave}><span aria-hidden="true">{saved ? '♥' : '♡'}</span></button>
+          aria-pressed={saved} onClick={onSave}><span aria-hidden="true"><Heart aria-hidden="true" size="1em" className="inline-block" fill={saved ? "currentColor" : "none"} /></span></button>
       </div>
     </div>
     {open && <DetailDialog title={race.raceName} subtitle={[race.season, race.round && 'Round ' + race.round].filter(Boolean).join(' · ')}

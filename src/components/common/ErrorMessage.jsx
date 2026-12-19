@@ -1,3 +1,4 @@
+import { Info, AlertTriangle, CircleX, Inbox } from 'lucide-react';
 import React from 'react';
 import { motion } from 'framer-motion';
 
@@ -9,11 +10,11 @@ const ErrorMessage = ({
   const getIcon = () => {
     switch (type) {
       case 'warning':
-        return '⚠️';
+        return <AlertTriangle aria-hidden="true" size="1em" className="inline-block" />;
       case 'info':
-        return 'ℹ️';
+        return <Info aria-hidden="true" size="1em" className="inline-block" />;
       default:
-        return '❌';
+        return <CircleX aria-hidden="true" size="1em" className="inline-block" />;
     }
   };
 
@@ -75,7 +76,7 @@ export const InlineError = ({ message, className = '' }) => {
       animate={{ opacity: 1, x: 0 }}
       transition={{ duration: 0.3 }}
     >
-      <span>⚠️</span>
+      <span><AlertTriangle aria-hidden="true" size="1em" className="inline-block" /></span>
       <span>{message}</span>
     </motion.div>
   );
@@ -84,7 +85,7 @@ export const InlineError = ({ message, className = '' }) => {
 // No data message
 export const NoDataMessage = ({ 
   message = 'No data available', 
-  icon = '📭',
+  icon = <Inbox aria-hidden="true" size="1em" className="inline-block" />,
   suggestion = null 
 }) => {
   return (

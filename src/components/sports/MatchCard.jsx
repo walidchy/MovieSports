@@ -1,3 +1,4 @@
+import { Heart } from 'lucide-react';
 import React, { useState } from 'react';
 import { useSportsFavorites } from '../../hooks/useSportsFavorites';
 import { formatDate, matchStatuses } from '../../utils/schedule';
@@ -50,7 +51,7 @@ export default function MatchCard({ match, original, sport }) {
       <div className="record-actions">
         <button type="button" className="record-button" onClick={() => setOpen(true)}>Details</button>
         <button type="button" className="record-button record-favorite" aria-label={'Favorite ' + title} aria-pressed={saved}
-          onClick={() => toggleFavorite(original)}><span aria-hidden="true">{saved ? '♥' : '♡'}</span></button>
+          onClick={() => toggleFavorite(original)}><span aria-hidden="true"><Heart aria-hidden="true" size="1em" className="inline-block" fill={saved ? "currentColor" : "none"} /></span></button>
       </div>
     </div>
     {open && <DetailDialog title={title} subtitle={competition} tone={sport} closeLabel="Close match details" onClose={() => setOpen(false)}>

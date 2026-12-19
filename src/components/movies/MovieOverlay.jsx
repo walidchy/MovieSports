@@ -1,3 +1,4 @@
+import { Plus, Check } from 'lucide-react';
 import React, { useState } from 'react';
 import { useFavorites } from '../../hooks/useFavorites';
 import DetailDialog, { DetailFacts, DetailLink } from '../common/DetailDialog';
@@ -39,7 +40,7 @@ export default function MovieOverlay({ movie, onClose }) {
         </ul>}
         <div className="record-actions">
           <button type="button" className="record-button record-button-strong" aria-pressed={saved} onClick={() => toggleFavorite(movie)}>
-            <span aria-hidden="true">{saved ? '✓' : '+'}</span>{saved ? 'Saved to favorites' : 'Save to favorites'}
+            <span aria-hidden="true">{saved ? <Check aria-hidden="true" size="1em" className="inline-block" /> : <Plus aria-hidden="true" size="1em" className="inline-block" />}</span>{saved ? 'Saved to favorites' : 'Save to favorites'}
           </button>
           <DetailLink href={external}>IMDb</DetailLink>
         </div>

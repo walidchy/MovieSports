@@ -1,3 +1,4 @@
+import { Trophy, Goal, BallWave, Flag, Rocket } from 'lucide-react';
 import React, { useState, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useSportsFavorites } from '../../hooks/useSportsFavorites';
@@ -120,7 +121,7 @@ const SportsFavoritesSection = () => {
               className="text-4xl md:text-6xl font-bold mb-4"
               variants={itemVariants}
             >
-              🏆 <span className="text-blue-600">Sports</span> Favorites
+              <Trophy aria-hidden="true" size="1em" className="inline-block" /> <span className="text-blue-600">Sports</span> Favorites
             </motion.h1>
             <motion.p 
               className="text-gray-400 text-lg md:text-xl max-w-2xl mx-auto"
@@ -142,19 +143,19 @@ const SportsFavoritesSection = () => {
                 
                 <div className="bg-green-600/20 border border-green-600/30 rounded-lg px-4 py-2">
                   <span className="text-green-400 font-semibold">
-                    ⚽ {favorites.football.length} Football
+                    <Goal aria-hidden="true" size="1em" className="inline-block" /> {favorites.football.length} Football
                   </span>
                 </div>
                 
                 <div className="bg-orange-600/20 border border-orange-600/30 rounded-lg px-4 py-2">
                   <span className="text-orange-400 font-semibold">
-                    🏀 {favorites.basketball.length} Basketball
+                    <BallWave aria-hidden="true" size="1em" className="inline-block" /> {favorites.basketball.length} Basketball
                   </span>
                 </div>
                 
                 <div className="bg-red-600/20 border border-red-600/30 rounded-lg px-4 py-2">
                   <span className="text-red-400 font-semibold">
-                    🏁 {favorites.formula1.length} Formula 1
+                    <Flag aria-hidden="true" size="1em" className="inline-block" /> {favorites.formula1.length} Formula 1
                   </span>
                 </div>
               </motion.div>
@@ -248,7 +249,7 @@ const SportsFavoritesSection = () => {
                   ease: "easeInOut"
                 }}
               >
-                <div className="text-8xl mb-4">🏆</div>
+                <div className="text-8xl mb-4"><Trophy aria-hidden="true" size="1em" className="inline-block" /></div>
               </motion.div>
               
               <h3 className="text-2xl font-bold mb-4 text-gray-300">No sports favorites yet</h3>
@@ -260,7 +261,7 @@ const SportsFavoritesSection = () => {
                 className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-lg p-6 max-w-lg mx-auto"
                 whileHover={{ scale: 1.02 }}
               >
-                <h4 className="text-lg font-semibold mb-2">🚀 Get Started</h4>
+                <h4 className="text-lg font-semibold mb-2"><Rocket aria-hidden="true" size="1em" className="inline-block" /> Get Started</h4>
                 <p className="text-sm text-gray-200">
                   Explore Football matches, NBA games, and Formula 1 races to add your favorites!
                 </p>
