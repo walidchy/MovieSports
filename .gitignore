@@ -26,3 +26,9 @@ temp/
 
 # Local static-host fallback
 /public/_redirects
+
+playwright-report/
+test-results/
+*.key
+*.p12
+.envrc
