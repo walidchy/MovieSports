@@ -33,7 +33,7 @@ export default function RaceCard({ race, next = false, saved, onSave }) {
     <div className="sport-card-footer">
       <time dateTime={race.date ? race.date + (race.time ? 'T' + race.time : '') : undefined}>{raceDate(race)}</time>
       <div className="record-actions">
-        <button type="button" className="record-button" onClick={() => setOpen(true)}>Race details <span aria-hidden="true">↗</span></button>
+        <button type="button" className="record-button" onClick={() => setOpen(true)}>Race details</button>
         <button type="button" className="record-button record-favorite" aria-label={'Favorite ' + race.raceName}
           aria-pressed={saved} onClick={onSave}><span aria-hidden="true">{saved ? '♥' : '♡'}</span></button>
       </div>

@@ -158,8 +158,7 @@
 .film-card-art > span { padding: .4rem; }
 .film-card-caption { padding: .62rem .65rem .64rem; border-top: 1px solid #43364b; }
 .film-card-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; margin-top: .35rem; color: #cbc3d2; font-size: .77rem; }
-.film-card-rating, .film-card-arrow { color: #f1cf8d; }
-.film-card-arrow { margin-left: auto; }
+.film-card-rating { color: #f1cf8d; }
 .film-card-save {
   position: absolute;
   top: .35rem;

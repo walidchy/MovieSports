@@ -50,5 +50,5 @@ export function DetailFacts({ rows }) {
 
 export function DetailLink({ href, children }) {
   if (!/^https?:\/\//i.test(href ?? '')) return null;
-  return <a className="record-button" href={href} target="_blank" rel="noopener noreferrer">{children}<span aria-hidden="true">↗</span></a>;
+  return <a className="record-button" href={href} target="_blank" rel="noopener noreferrer">{children}</a>;
 }

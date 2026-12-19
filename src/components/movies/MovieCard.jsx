@@ -30,7 +30,6 @@ export default function MovieCard({ movie }) {
           <div className="film-card-meta">
             <p>{loading ? 'Loading details…' : movie.Year}</p>
             {!loading && movie.imdbRating && movie.imdbRating !== 'N/A' && <span className="film-card-rating" aria-label={'IMDb rating ' + movie.imdbRating}>★ {movie.imdbRating}</span>}
-            <span className="film-card-arrow" aria-hidden="true">↗</span>
           </div>
         </div>
       </button>

@@ -54,7 +54,7 @@ export default function MovieRow({ title, movies, onViewCollection }) {
       <header className="movie-row-heading">
         <h2 id={titleId} className="text-xl font-bold text-white md:text-2xl">{title}</h2>
         <div className="movie-carousel-controls">
-          {onViewCollection && <button type="button" onClick={onViewCollection} aria-label={'See all ' + title}>See all <span aria-hidden="true">↗</span></button>}
+          {onViewCollection && <button type="button" onClick={onViewCollection} aria-label={'See all ' + title}>See all</button>}
           {!(edges.start && edges.end) && !reduced && <button type="button" aria-controls={trackId} aria-label={(playing ? 'Pause ' : 'Auto-scroll ') + title}
             onClick={() => setPlaying(!playing)}>{playing ? 'Pause' : 'Auto-scroll'}</button>}
           {!(edges.start && edges.end) && <div className="movie-carousel-navigation">

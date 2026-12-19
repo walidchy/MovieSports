@@ -14,7 +14,7 @@ export default function DriverCard({ standing }) {
     </div>
     <div className="sport-card-footer">
       {Driver?.nationality && <span>{Driver.nationality}</span>}
-      <button type="button" className="record-button" onClick={() => setOpen(true)}>Driver details <span aria-hidden="true">↗</span></button>
+      <button type="button" className="record-button" onClick={() => setOpen(true)}>Driver details</button>
     </div>
     {open && <DetailDialog title={name} subtitle={teams} tone="formula1" closeLabel="Close driver details" onClose={() => setOpen(false)}>
       <DetailFacts rows={[[ 'Championship position', position ], [ 'Points', points ], [ 'Wins', wins ], [ 'Nationality', Driver?.nationality ]]} />
