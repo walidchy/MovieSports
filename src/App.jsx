@@ -9,15 +9,13 @@ import Favorites from './pages/Favorites';
 import SportsFavorites from './pages/SportsFavorites';
 import F1DashboardPage from './pages/F1Dashboard';
 
-function DemoNotice() {
-  const [notice, setNotice] = useState('');
+function Sources() {
+  const [sources, setSources] = useState(null);
   useEffect(() => {
-    fetch('/api/catalog?feed=mode').then(response => response.json()).then(mode => {
-      const feeds = [!mode.movies && 'movies', !mode.sports && 'football and basketball'].filter(Boolean);
-      if (feeds.length) setNotice('Fictional demo data for ' + feeds.join(', ') + '.');
-    }).catch(() => setNotice('Catalog unavailable. Start the API or use npm run dev.'));
+    fetch('/api/catalog?feed=mode').then(response => response.ok && response.json())
+      .then(setSources).catch(() => setSources(null));
   }, []);
-  return notice && <p className="bg-slate-900 px-4 py-2 text-center text-sm text-amber-200" role="status">{notice}</p>;
+  return sources && <span>Movies · {sources.movies} / Match schedules · {sources.sports}</span>;
 }
 
 export default function App() {
@@ -26,7 +24,6 @@ export default function App() {
       <MotionConfig reducedMotion="user">
         <div className="flex min-h-screen flex-col bg-black text-white">
           <Header />
-          <DemoNotice />
           <main className="flex-1">
             <Routes>
               <Route path="/" element={<Movies />} />
@@ -46,6 +43,7 @@ export default function App() {
           <footer className="border-t border-white/10 bg-gray-950">
             <div className="container mx-auto flex flex-wrap items-center justify-between gap-2 px-4 py-6 text-sm text-gray-400">
               <Link to="/" className="font-semibold text-gray-100">MovieSports</Link>
+              <Sources />
               <span>Built by Walid Chyboub</span>
             </div>
           </footer>
