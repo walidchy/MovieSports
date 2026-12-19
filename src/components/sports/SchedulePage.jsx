@@ -56,12 +56,13 @@ export default function SchedulePage({ title, noun, load, normalize, renderMatch
   return (
     <section className="sport-page" aria-labelledby="schedule-title">
       <header className="sport-heading">
+        <span className="scoreboard-label">Match centre</span>
         <h1 id="schedule-title">{title}</h1>
-        <p>Schedules, scores and match details.</p>
+        <p>Select a date to check fixtures and scores. Times shown in your local time zone.</p>
       </header>
       <div className="sport-filters">
         <label>Search<input type="search" value={query} onChange={(event) => update('q', event.target.value)} placeholder="Team, competition or venue" /></label>
-        <label>Date (UTC)<input type="date" value={date} required onChange={(event) => {
+        <label>Schedule date<input type="date" value={date} required onChange={(event) => {
           if (event.target.value) update('date', event.target.value);
         }} /></label>
         <label><span id="schedule-status">Status</span><select aria-labelledby="schedule-status" value={status} onChange={(event) => update('status', event.target.value)}>
