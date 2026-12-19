@@ -342,3 +342,21 @@
 .feature-choices button[aria-pressed="true"] { box-shadow: inset 0 -2px var(--film-accent); }
 .collection-nav button { border-radius: 2rem; }
 .film-button-primary { padding-inline: 1.4rem; }
+
+@media (max-width: 740px) {
+  .feature-stage:has(.feature-panorama) {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: end;
+    min-height: 23rem;
+    padding: 1.15rem;
+  }
+  .feature-stage:has(.feature-panorama)::before {
+    background: linear-gradient(0deg, #101218 12%, #101218cc 37%, transparent 85%);
+  }
+  .feature-panorama { width: 100%; height: 79%; object-position: 55% center; }
+  .feature-panorama + .feature-heading h2 { font-size: clamp(2.2rem, 10vw, 3.2rem); }
+  .feature-rail { padding: .55rem; }
+  .feature-navigation { align-self: center; gap: 1rem; }
+  .feature-heading .film-button { padding-inline: .6rem; }
+  .film-search input { font-size: 1rem; }
+}

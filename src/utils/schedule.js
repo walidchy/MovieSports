@@ -36,7 +36,7 @@ export function footballMatch(item) {
     date: fixture?.date,
     state: matchState(fixture?.status),
     status: fixture?.status?.long,
-    clock: fixture?.status?.elapsed != null ? fixture.status.elapsed + '\u2032' : null,
+    clock: fixture?.status?.elapsed != null ? fixture.status.elapsed + '\u2032' : fixture?.status?.clock ?? null,
     competition: [league?.name, league?.country].filter(Boolean).join(' · '),
     competitionId: String(league?.id ?? league?.name ?? ''),
     venue: [fixture?.venue?.name, fixture?.venue?.city].filter(Boolean).join(', '),
