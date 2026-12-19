@@ -107,3 +107,26 @@
   scroll-padding-inline: .25rem;
 }
 .movie-track:focus-visible { outline-offset: -2px; }
+
+.sport-heading:has(#schedule-title) {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 1.25rem;
+  padding: clamp(1.25rem, 3vw, 2.75rem);
+  background: linear-gradient(115deg, #14181f 38%, #243338);
+}
+.sport-heading:has(#schedule-title)::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -100% -12% -100% 52%;
+  transform: skewX(-23deg);
+  background: repeating-radial-gradient(ellipse, transparent 0 7%, #ffce571f 7.1% 7.4%);
+}
+.scoreboard-label { color: #ffcc57; font-weight: 700; font-size: .75rem; letter-spacing: .18em; text-transform: uppercase; }
+#schedule-title { letter-spacing: -.055em; margin-block: .45rem; }
+.sport-card:has(.match-teams) { background: linear-gradient(#191e26, #11141a); border-radius: 1rem; }
+.sport-card:focus-within, .sport-card:hover { border-color: #92805a; }
+.match-team img { width: 2.5rem; height: 2.5rem; padding: .25rem; background: #f1f1eb; border-radius: 50%; object-fit: contain; }
+.match-score { color: #ffda83; }
