@@ -32,6 +32,12 @@ Copy `.env.example` to `.env.local`. Set either or both server variables and res
 
 Keep credentials on the server. Never prefix them with `VITE_`. Provider failures are shown as errors. Missing keys select the bundled samples in `server/demo.js`.
 
+## How requests travel
+
+The React client calls the catalog endpoint on the same origin. The handler in [`api/catalog.js`](api/catalog.js) chooses the upstream service or a bundled sample. Run `node --test tests/catalog.test.js` to exercise the handler without starting the UI. A static copy of the client alone cannot serve this route.
+
+[Saved movies](https://walidchyboub.com/projects/moviesports/#screen/5)
+
 ## Checks and deployment
 
 ```sh
