@@ -9,7 +9,7 @@ async function call(query, env = {}) {
 }
 
 test('keyless searches and detail requests return provider records', async t => {
-  const meta = { name: 'Dune', id: 'tt1160419', genres: ['Sci-Fi'] };
+  const meta = { name: 'Dune', id: 'tt1160419', genres: ['Sci-Fi'], trailers: [{ type: 'Clip', source: 'clip_clip_1' }, { type: 'Trailer', source: 'n9xhJrPXop4' }] };
   t.mock.method(globalThis, 'fetch', async url => {
     assert.equal(new URL(url).hostname, 'v3-cinemeta.strem.io');
     return Response.json(url.includes('/catalog/') ? { metas: [meta] } : { meta });
@@ -18,6 +18,7 @@ test('keyless searches and detail requests return provider records', async t => 
   const details = await call('feed=movies&i=' + data.Search[0].imdbID);
   assert.equal(details.data.Title, 'Dune');
   assert.equal(details.data.Genre, 'Sci-Fi');
+  assert.equal(details.data.Trailer, 'n9xhJrPXop4');
 });
 
 test('collections come from ready-made lists, or a search when OMDb is configured', async t => {
