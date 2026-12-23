@@ -25,6 +25,7 @@ function movie(record) {
     Runtime: record.runtime,
     Released: record.released?.slice(0, 10),
     imdbRating: record.imdbRating,
+    Trailer: record.trailers?.find(({ type, source }) => type === 'Trailer' && /^[\w-]{11}$/.test(source))?.source,
   };
 }
 

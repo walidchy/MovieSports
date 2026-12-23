@@ -120,7 +120,7 @@ export default function FeaturedCarousel({ movies }) {
             onFocus={() => setPlaying(false)} onClick={() => select(current + 1)}><ArrowRight aria-hidden="true" size={20} /></button>
         </div>
       </div>}
-      {details && <MovieOverlay movie={details} onClose={closeDetails} />}
+      {details && <MovieOverlay movie={details} onClose={closeDetails} onOpen={openDetails} />}
     </section>
   );
 }

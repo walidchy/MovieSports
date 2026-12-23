@@ -9,8 +9,9 @@ export default function useMovieDetails() {
 
   useEffect(() => () => request.current?.abort(), []);
 
+  // Opening another film replaces a request that is still on its way.
   async function openDetails(movie) {
-    if (request.current) return;
+    request.current?.abort();
     const controller = new AbortController();
     request.current = controller;
     setLoading(true);
@@ -20,10 +21,9 @@ export default function useMovieDetails() {
       result = await getEnhancedMovieDetails(movie.imdbID, controller.signal);
     } catch {
       result = movie;
-    } finally {
-      request.current = null;
     }
     if (!controller.signal.aborted) {
+      request.current = null;
       setDetails(result);
       setLoading(false);
     }

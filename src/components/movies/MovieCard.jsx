@@ -33,7 +33,7 @@ export default function MovieCard({ movie }) {
         </p>
       </button>
       <SaveButton saved={saved} title={title} onToggle={() => toggleFavorite(movie)} />
-      {details && <MovieOverlay movie={details} onClose={closeDetails} />}
+      {details && <MovieOverlay movie={details} onClose={closeDetails} onOpen={openDetails} />}
     </article>
   );
 }
