@@ -3,9 +3,12 @@ import { Clock, Heart, Play, Star } from 'lucide-react';
 import { useFavorites } from '../../hooks/useFavorites';
 import { getCollection } from '../../services/movieApi';
 import { runtimeMinutes } from '../../utils/collection';
+import { formatDate } from '../../utils/schedule';
 import DetailDialog, { DetailFacts, DetailLink } from '../common/DetailDialog';
 
 const available = (value) => Boolean(value && value !== 'N/A');
+// Providers write "2024-03-01" or "01 Mar 2024".
+const releaseDate = (value) => (/^\d{4}-\d{2}-\d{2}$/.test(value ?? '') ? formatDate(value, { dateStyle: 'long', timeZone: 'UTC' }) : value);
 const split = (value) => (available(value) ? value.split(',').map((item) => item.trim()).filter(Boolean) : []);
 // A film's genre leads to the collection that holds similar ones.
 const shelves = { 'Sci-Fi': 'scifi', Animation: 'animation', Horror: 'horror', Sport: 'sport', Comedy: 'comedy', Action: 'action' };
@@ -102,7 +105,7 @@ export default function MovieOverlay({ movie, onClose, onOpen }) {
       <DetailFacts rows={[
         ['Director', movie.Director], ['Writer', movie.Writer],
         ...ratings.map(({ Source, Value }) => [Source, Value]),
-        ['Released', movie.Released], ['Country', movie.Country], ['Language', movie.Language],
+        ['Released', releaseDate(movie.Released)], ['Country', movie.Country], ['Language', movie.Language],
         ['Awards', movie.Awards], ['Box office', movie.BoxOffice], ['Production', movie.Production],
       ]} />
       {website && <div className="button-row"><DetailLink href={website}>Official website</DetailLink></div>}
