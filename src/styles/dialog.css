@@ -1,0 +1,40 @@
+.sheet-dialog { width: min(100% - 1.5rem, 40rem); max-width: none; max-height: calc(100dvh - 1.5rem); margin: auto; padding: 0; overflow: hidden; border-radius: 1.1rem; background: var(--raised); color: var(--text); box-shadow: 0 2rem 6rem #000; }
+.sheet-dialog[data-tone='movies'] { width: min(100% - 1.5rem, 54rem); }
+.sheet-dialog::backdrop { background: rgb(5 6 9 / 0.78); }
+.sheet-scroll { max-height: calc(100dvh - 1.5rem); overflow: auto; overscroll-behavior: contain; }
+.sheet-head { position: relative; padding: 1.5rem 4.25rem 1.5rem clamp(1.1rem, 4vw, 2rem); background: var(--tone) center 25% / cover; color: var(--tone-ink); }
+.sheet-head p { font-weight: 600; }
+.sheet-head h2 { margin-top: 0.3rem; font-size: clamp(1.6rem, 4.6vw, 2.7rem); font-stretch: 118%; font-weight: 820; letter-spacing: -0.035em; line-height: 1.02; overflow-wrap: anywhere; text-wrap: balance; }
+.sheet-head[style] { display: flex; min-height: clamp(13rem, 34vw, 19rem); flex-direction: column; justify-content: flex-end; color: var(--text); isolation: isolate; }
+.sheet-head[style]::before { position: absolute; z-index: -1; background: linear-gradient(0deg, var(--raised), rgb(22 26 33 / 0.35) 65%, rgb(22 26 33 / 0.15)); content: ''; inset: 0; }
+.sheet-close { position: absolute; top: 0.75rem; right: 0.75rem; background: rgb(0 0 0 / 0.16); color: inherit; }
+.sheet-close:not(:disabled):hover { background: rgb(0 0 0 / 0.3); }
+.sheet-head[style] .sheet-close { background: rgb(11 13 17 / 0.75); }
+.sheet-head :focus-visible { outline-color: currentcolor; outline-offset: -4px; }
+.sheet-score { display: flex; gap: 0.6rem; margin-top: 0.6rem; font-size: 4.2rem; font-stretch: 66%; font-variant-numeric: tabular-nums; line-height: 0.9; }
+.sheet-head .sheet-score { font-weight: 850; }
+
+.sheet-head:has(.circuit) { min-height: 11rem; padding-right: 14rem; }
+.sheet-head .circuit { position: absolute; right: 4.2rem; bottom: 1rem; width: 8.6rem; stroke-width: 12; }
+
+.sheet-body { display: grid; padding: 1.4rem clamp(1.1rem, 4vw, 2rem) 1.75rem; gap: 1.4rem; }
+.sheet-body h3 { font-size: 1.2rem; font-weight: 700; }
+.facts > div { display: grid; padding-block: 0.6rem; grid-template-columns: 9rem minmax(0, 1fr); gap: 0 1rem; }
+.facts > div + div { border-top: 1px solid var(--line); }
+.facts dt { color: var(--muted); }
+.facts dd { font-weight: 550; overflow-wrap: anywhere; }
+.film-detail { display: grid; grid-template-columns: clamp(7rem, 24%, 12rem) minmax(0, 1fr); gap: clamp(1rem, 3vw, 1.9rem); }
+.film-genres { color: var(--amber); font-weight: 650; }
+.film-plot { max-width: 62ch; margin-block: 0.5rem 1.25rem; font-size: 1.06rem; line-height: 1.6; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .sheet-dialog[open] { animation: rise 260ms cubic-bezier(0.2, 0.9, 0.3, 1); }
+  @keyframes rise { from { opacity: 0; transform: translateY(1.5rem); } }
+}
+@media (max-width: 560px) {
+  .sheet-head:has(.circuit) { padding-right: 4.25rem; }
+  .sheet-head .circuit { position: static; width: 8rem; margin: 1rem auto 0; }
+  .facts > div { grid-template-columns: 7rem minmax(0, 1fr); }
+  .film-detail { grid-template-columns: minmax(0, 1fr); }
+  .film-detail > .poster-art { display: none; }
+}
