@@ -1,6 +1,14 @@
 // Public metadata is mapped to the same fields as the optional OMDb adapter.
-export async function publicJSON(url) {
-  const response = await fetch(url, { signal: AbortSignal.timeout(7500), redirect: 'error' });
+// Cinemeta keeps its lists on a sibling host, so a redirect is followed within the same domain only.
+const domain = url => new URL(url).hostname.split('.').slice(-2).join('.');
+
+export async function publicJSON(url, redirects = 2) {
+  const response = await fetch(url, { signal: AbortSignal.timeout(7500), redirect: 'manual' });
+  const location = response.status >= 300 && response.status < 400 && response.headers.get('location');
+  if (location && redirects > 0) {
+    const next = new URL(location, url);
+    if (next.protocol === 'https:' && domain(next) === domain(url)) return publicJSON(next.href, redirects - 1);
+  }
   if (!response.ok) throw new Error('Catalog unavailable');
   return response.json();
 }
