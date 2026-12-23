@@ -71,10 +71,9 @@ export function basketballMatch(item) {
   const { teams, scores, date, status, league, arena } = item;
   const competition = typeof league === 'object' ? league?.name : league;
   const away = scores?.away ?? scores?.visitors;
-  const quarters = [1, 2, 3, 4].map((n) => ['Quarter ' + n, scorePair(
-    scores?.home?.['quarter_' + n] ?? scores?.home?.linescore?.[n - 1],
-    away?.['quarter_' + n] ?? away?.linescore?.[n - 1],
-  )]);
+  const inPeriod = (side, n) => side?.['quarter_' + n] ?? side?.linescore?.[n - 1];
+  const periods = [1, 2, 3, 4].map((n) => ({ label: 'Q' + n, home: inPeriod(scores?.home, n), away: inPeriod(away, n) }));
+  periods.push({ label: 'OT', home: scores?.home?.over_time ?? scores?.home?.linescore?.[4], away: away?.over_time ?? away?.linescore?.[4] });
   return {
     id: item.id,
     home: teams?.home,
@@ -91,9 +90,8 @@ export function basketballMatch(item) {
     details: [
       ['Season', league?.season ?? item.season],
       ['Stage', item.stage],
-      ...quarters,
-      ['Overtime', scorePair(scores?.home?.over_time, away?.over_time)],
     ],
+    periods: periods.filter(({ home, away: other }) => home != null && other != null),
   };
 }
 
