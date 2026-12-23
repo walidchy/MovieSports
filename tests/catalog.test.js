@@ -35,6 +35,16 @@ test('collections come from ready-made lists, or a search when OMDb is configure
   assert.equal((await call('feed=movies&category=constructor')).statusCode, 400);
 });
 
+test('a list may move to a sibling host but never to another domain', async t => {
+  let target = 'https://lists.strem.io/sport.json';
+  t.mock.method(globalThis, 'fetch', async url => (String(url).startsWith('https://v3-cinemeta')
+    ? new Response(null, { status: 307, headers: { location: target } })
+    : Response.json({ metas: [{ name: 'Rocky', id: 'tt0075148' }] })));
+  assert.equal((await call('feed=movies&category=sport')).data.Search[0].Title, 'Rocky');
+  target = 'https://strem.io.example.com/sport.json';
+  assert.equal((await call('feed=movies&category=sport')).statusCode, 502);
+});
+
 test('keyless schedules preserve home order and hide pregame scores', async t => {
   t.mock.method(globalThis, 'fetch', async url => {
     assert.match(url, /dates=20260310$/);
