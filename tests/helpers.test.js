@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { describeFilms, runtimeMinutes, sortFilms } from '../src/utils/collection.js';
-import { daysUntil, footballMatch, raceDate, shiftDate } from '../src/utils/schedule.js';
+import { basketballMatch, daysUntil, footballMatch, raceDate, shiftDate } from '../src/utils/schedule.js';
 
 test('film lengths are read in every form the providers use', () => {
   assert.equal(runtimeMinutes('148 min'), 148);
@@ -29,6 +29,12 @@ test('days move across months and years', () => {
   assert.equal(shiftDate('2026-12-31', 1), '2027-01-01');
   assert.equal(shiftDate('2028-03-01', -1), '2028-02-29');
   assert.equal(daysUntil(Date.now() + 3.5 * 86400000), 'in 4 days');
+});
+
+test('quarters are listed only once they have been played', () => {
+  const game = (linescore) => basketballMatch({ teams: { home: { name: 'Hawks' }, away: { name: 'Magic' } }, scores: { home: { total: 61, linescore }, away: { total: 58, linescore } }, status: { short: 'LIVE' } });
+  assert.deepEqual(game(['30', '31']).periods, [{ label: 'Q1', home: '30', away: '30' }, { label: 'Q2', home: '31', away: '31' }]);
+  assert.deepEqual(game(undefined).periods, []);
 });
 
 test('matches keep home first and races without a time keep their day', () => {

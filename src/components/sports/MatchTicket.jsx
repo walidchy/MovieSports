@@ -44,6 +44,32 @@ function Stub({ match }) {
   return <><b><time dateTime={match.date}>{formatDate(match.date, { hour: '2-digit', minute: '2-digit' })}</time></b><span>{day}</span></>;
 }
 
+function Versus({ match, showScore }) {
+  return (
+    <div className="versus">
+      {[['Home', match.home], ['Away', match.away]].map(([side, team]) => (
+        <p key={side}><TeamMark team={team} name={team?.name || side} /><strong>{team?.name || `${side} team`}</strong></p>
+      ))}
+      <b>{showScore ? <>{match.homeScore ?? '–'}<i>:</i>{match.awayScore ?? '–'}</> : formatDate(match.date, { hour: '2-digit', minute: '2-digit' })}</b>
+    </div>
+  );
+}
+
+function Periods({ match }) {
+  if (!match.periods?.length) return null;
+  const rows = [[match.home?.name, 'home', match.homeScore], [match.away?.name, 'away', match.awayScore]];
+  return (
+    <table className="periods">
+      <thead><tr><th scope="col">Points by quarter</th>{match.periods.map(({ label }) => <th scope="col" key={label}>{label}</th>)}<th scope="col">Total</th></tr></thead>
+      <tbody>
+        {rows.map(([name, side, total]) => (
+          <tr key={side}><th scope="row">{name}</th>{match.periods.map((period) => <td key={period.label}>{period[side]}</td>)}<td><b>{total}</b></td></tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
 export default function MatchTicket({ record, sport, match = readers[sport](record) }) {
   const [open, setOpen] = useState(false);
   const { checkIsFavorite, toggleFavorite } = useSportsFavorites(sport);
@@ -67,7 +93,8 @@ export default function MatchTicket({ record, sport, match = readers[sport](reco
       </div>
       {open && (
         <DetailDialog title={title} subtitle={competition} tone={sport} closeLabel="Close match details" onClose={() => setOpen(false)}
-          banner={showScore && <p className="sheet-score">{match.homeScore ?? '–'}<span>:</span>{match.awayScore ?? '–'}</p>}>
+          quietTitle banner={<Versus match={match} showScore={showScore} />}>
+          <Periods match={match} />
           <DetailFacts rows={[
             ['Start time', formatDate(match.date, { dateStyle: 'full', timeStyle: 'short' })],
             ['Venue', match.venue],
