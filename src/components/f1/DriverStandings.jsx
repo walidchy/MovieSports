@@ -28,7 +28,7 @@ export default function DriverStandings({ standings, leader, podium }) {
               <small><Flag of={driver?.nationality} />{team?.name}</small>
             </div>
             <span className="wins">{countWins(wins)}</span>
-            <strong className="points">{points}<small> pts</small></strong>
+            <strong className="points">{points}<small> {Number(points) === 1 ? 'pt' : 'pts'}</small></strong>
           </li>
         );
       })}
