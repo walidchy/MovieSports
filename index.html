@@ -3,14 +3,41 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>MovieSports: films and matches for tonight</title>
     <meta name="description" content="Search films, check football, NBA and Formula 1 schedules, and save a night in. No account needed." />
     <meta name="theme-color" content="#0b0d11" />
     <meta name="author" content="Walid Chyboub" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="MovieSports" />
+    <meta property="og:description" content="Films, matches and races for tonight, saved on tickets." />
+    <meta property="og:image" content="https://movie-sports.vercel.app/share.jpg" />
+    <meta property="og:url" content="https://movie-sports.vercel.app/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <style>
+      /* What shows while the app itself is on its way. */
+      body { margin: 0; background: #0b0d11; }
+      .opening { display: grid; height: 100vh; height: 100dvh; place-items: center; }
+      .opening svg { width: 104px; overflow: visible; }
+      .opening path:first-child { transform-origin: 0 50%; animation: arrive 0.5s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+      .opening .speed { animation: speed 0.7s linear infinite; stroke-dasharray: 10 14; }
+      @keyframes arrive { from { transform: translateX(-60px); opacity: 0; } }
+      @keyframes speed { to { stroke-dashoffset: 24; } }
+      @media (prefers-reduced-motion: reduce) { .opening * { animation: none !important; } }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="opening" role="status" aria-label="Opening MovieSports">
+        <svg viewBox="0 0 38 36" aria-hidden="true">
+          <path fill="#ffcc57" d="M8 3H25L38 18 19 33H0Z" />
+          <path fill="#0b0d11" d="M16 10 27 18 12 26Z" />
+          <path class="speed" stroke="#ffcc57" stroke-width="2.4" d="M-30 11H-3M-34 18H-5M-38 25H-7" />
+        </svg>
+      </div>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
