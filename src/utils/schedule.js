@@ -1,4 +1,4 @@
-﻿const statusGroups = {
+const statusGroups = {
   upcoming: ['TBD', 'NS', '0', '1'],
   live: ['1H', '2H', 'HT', 'ET', 'BT', 'P', 'LIVE', 'Q1', 'Q2', 'Q3', 'Q4', 'OT', '2'],
   finished: ['FT', 'AET', 'PEN', 'AOT', 'AWD', 'WO', '3'],
@@ -10,15 +10,29 @@ export const matchStatuses = {
   live: 'Live',
   finished: 'Finished',
   delayed: 'Delayed or cancelled',
-  unknown: 'Status unavailable',
+  unknown: 'No status',
 };
 
+// The interface is in English, so dates are too. Times stay in the visitor's time zone.
 export const formatDate = (value, options) => {
   const date = new Date(value);
   return value && Number.isFinite(date.getTime())
-    ? new Intl.DateTimeFormat(undefined, options).format(date)
+    ? new Intl.DateTimeFormat('en-GB', options).format(date)
     : 'Time TBD';
 };
+
+export const localToday = () => new Intl.DateTimeFormat('en-CA').format(new Date());
+
+export function shiftDate(day, step) {
+  const date = new Date(day + 'T12:00:00Z');
+  date.setUTCDate(date.getUTCDate() + step);
+  return date.toISOString().slice(0, 10);
+}
+
+export function daysUntil(time) {
+  const days = Math.ceil((time - Date.now()) / 86400000);
+  return days <= 1 ? 'within a day' : 'in ' + days + ' days';
+}
 
 function matchState(status) {
   const code = String(status?.short ?? '').toUpperCase();
