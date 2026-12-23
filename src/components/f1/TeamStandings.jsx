@@ -15,7 +15,7 @@ export default function TeamStandings({ standings, leader }) {
             <small><Flag of={team?.nationality} />{Number(wins) > 0 ? `${wins} ${Number(wins) === 1 ? 'win' : 'wins'}` : team?.nationality}</small>
           </div>
           <div className="lane"><i><Car /></i></div>
-          <strong className="points">{points}<small> pts</small></strong>
+          <strong className="points">{points}<small> {Number(points) === 1 ? 'pt' : 'pts'}</small></strong>
         </li>
       ))}
     </ol>
