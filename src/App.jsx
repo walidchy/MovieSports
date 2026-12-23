@@ -1,54 +1,53 @@
-import React, { useEffect, useState } from 'react';
-import { BrowserRouter as Router, Link, Routes, Route } from 'react-router-dom';
-import { MotionConfig } from 'framer-motion';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
+import { BrowserRouter as Router, Link, Navigate, Route, Routes } from 'react-router-dom';
 import Header from './components/common/Header';
+import Notice, { Placeholders } from './components/common/Notice';
 import Movies from './pages/Movies';
 import Football from './pages/Football';
 import Basketball from './pages/Basketball';
-import Favorites from './pages/Favorites';
-import SportsFavorites from './pages/SportsFavorites';
-import F1DashboardPage from './pages/F1Dashboard';
+
+// The circuits, flags and helmets only travel to the pages that draw them.
+const Formula1 = lazy(() => import('./pages/Formula1'));
+const Saved = lazy(() => import('./pages/Saved'));
 
 function Sources() {
   const [sources, setSources] = useState(null);
   useEffect(() => {
-    fetch('/api/catalog?feed=mode').then(response => response.ok && response.json())
+    fetch('/api/catalog?feed=mode').then((response) => response.ok && response.json())
       .then(setSources).catch(() => setSources(null));
   }, []);
-  return sources && <span>Movies · {sources.movies} / Match schedules · {sources.sports}</span>;
+  return sources && <span>Films from {sources.movies}. Matches from {sources.sports}. Races from Jolpica.</span>;
 }
 
 export default function App() {
   return (
     <Router>
-      <MotionConfig reducedMotion="user">
-        <div className="flex min-h-screen flex-col bg-black text-white">
-          <Header />
-          <main className="flex-1">
-            <Routes>
-              <Route path="/" element={<Movies />} />
-              <Route path="/football" element={<Football />} />
-              <Route path="/basketball" element={<Basketball />} />
-              <Route path="/formula1" element={<F1DashboardPage />} />
-              <Route path="/favorites" element={<Favorites />} />
-              <Route path="/sports-favorites" element={<SportsFavorites />} />
-              <Route path="*" element={
-                <section className="container mx-auto px-4 py-12">
-                  <h1 className="text-2xl font-bold">Page not found</h1>
-                  <Link to="/" className="mt-4 inline-block text-red-300 underline">Browse movies</Link>
-                </section>
-              } />
-            </Routes>
-          </main>
-          <footer className="border-t border-white/10 bg-gray-950">
-            <div className="container mx-auto flex flex-wrap items-center justify-between gap-2 px-4 py-6 text-sm text-gray-400">
-              <Link to="/" className="font-semibold text-gray-100">MovieSports</Link>
-              <Sources />
-              <span>Built by Walid Chyboub</span>
+      <a className="skip-link" href="#content">Skip to content</a>
+      <Header />
+      <main id="content" tabIndex={-1}>
+        <Suspense fallback={<div className="frame page-block"><Placeholders label="Opening the page" shape="ticket" /></div>}><Routes>
+          <Route path="/" element={<Movies />} />
+          <Route path="/football" element={<Football />} />
+          <Route path="/basketball" element={<Basketball />} />
+          <Route path="/formula1" element={<Formula1 />} />
+          <Route path="/favorites" element={<Saved />} />
+          <Route path="/sports-favorites" element={<Navigate to="/favorites#games" replace />} />
+          <Route path="*" element={(
+            <div className="frame page-block">
+              <h1 className="page-title">This page has left the building.</h1>
+              <Notice action={<Link className="button button-primary" to="/">Browse movies</Link>}>
+                The address does not match anything on MovieSports.
+              </Notice>
             </div>
-          </footer>
+          )} />
+        </Routes></Suspense>
+      </main>
+      <footer className="site-footer">
+        <div className="frame">
+          <Sources />
+          <a href="https://walidchyboub.com">Built by Walid Chyboub</a>
         </div>
-      </MotionConfig>
+      </footer>
     </Router>
   );
 }
