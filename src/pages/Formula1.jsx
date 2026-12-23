@@ -52,8 +52,9 @@ export default function Formula1() {
   const leader = Number(feed.data[0]?.points);
   const groups = view === 'races' && [
     ['Races ahead', found.filter((race) => !(raceTimestamp(race) < now))],
-    ['Already raced', found.filter((race) => raceTimestamp(race) < now)],
+    ['Already raced', found.filter((race) => raceTimestamp(race) < now).reverse()],
   ];
+  const over = view === 'races' && races.status === 'ready' && races.data.length > 0 && !next;
 
   return (
     <div data-tone="formula1">
@@ -71,6 +72,11 @@ export default function Formula1() {
             <input type="search" value={query} aria-label={`Search ${view}`} placeholder={views[view].search} onChange={(event) => search(event.target.value)} />
           </label>
         </div>
+        {over && (
+          <Notice action={<button type="button" className="button" onClick={() => setParams({ tab: 'drivers' })}>Final standings</button>}>
+            The {races.data[0].season} season is over. The next calendar appears here once it is published.
+          </Notice>
+        )}
         {feed.status === 'loading' ? <Placeholders label="Loading Formula 1" shape="ticket" />
           : feed.status === 'error' ? <Retry onRetry={feed.retry}>{views[view].failure}</Retry>
           : !feed.data.length ? <Notice>Nothing is published for this season yet.</Notice>
