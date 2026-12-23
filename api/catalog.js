@@ -1,5 +1,11 @@
-import { movieCatalog } from '../server/cinemeta.js';
+import { isCollection, movieCatalog } from '../server/cinemeta.js';
 import { scoreboard } from '../server/scoreboard.js';
+
+// OMDb has no lists, only a title search, so each collection becomes a word to look for.
+const searchWords = {
+  trending: 'dune', top_rated: 'godfather', action: 'mission', scifi: 'star', comedy: 'hangover',
+  horror: 'conjuring', animation: 'toy story', sport: 'champion',
+};
 
 export async function serveCatalog(req, res, env) {
   function send(status, data) {
@@ -9,7 +15,8 @@ export async function serveCatalog(req, res, env) {
   }
   if (req.method !== 'GET') return send(405, { error: 'GET required' });
   const query = Object.fromEntries(new URL(req.url, 'http://localhost').searchParams);
-  const { feed, date, s, i } = query;
+  const { feed, date, i, category } = query;
+  let { s } = query;
   const movies = env.OMDB_API_KEY?.trim();
   const sports = env.SPORTS_API_KEY?.trim();
   if (feed === 'mode') return send(200, { movies: movies ? 'OMDb' : 'Cinemeta', sports: sports ? 'API-Sports' : 'ESPN' });
@@ -27,10 +34,11 @@ export async function serveCatalog(req, res, env) {
   let url;
   const headers = {};
   if (feed === 'movies') {
-    if (i ? !/^(tt\d{5,12})$/.test(i) : !s?.trim() || s.length > 120) {
+    if (i ? !/^(tt\d{5,12})$/.test(i) : s === undefined ? !isCollection(category) : !s.trim() || s.length > 120) {
       return send(400, { error: 'Invalid movie request' });
     }
     if (!movies) return fromPublic(movieCatalog(query));
+    s ??= searchWords[category];
     url = new URL('https://www.omdbapi.com/');
     url.search = new URLSearchParams({
       apikey: movies, ...(i ? { i, plot: 'full' } : { s, type: 'movie', page: /^([1-9]\d{0,2}|1000)$/.test(query.page) ? query.page : '1' }),

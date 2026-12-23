@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { getMoviesByCategory, getTrendingMovies, searchMovies } from '../services/movieApi';
+import { getCollection, searchMovies } from '../services/movieApi';
 import { MOVIE_CATEGORIES } from '../utils/constants';
 
 export function useMovies() {
@@ -14,10 +14,8 @@ export function useMovies() {
 
     Promise.all(MOVIE_CATEGORIES.map(async ({ id }) => {
       try {
-        const result = id === 'trending'
-          ? await getTrendingMovies(signal)
-          : await getMoviesByCategory(id, 1, signal);
-        if (!signal.aborted) setMovies((previous) => ({ ...previous, [id]: result.Search || [] }));
+        const found = await getCollection(id, signal);
+        if (!signal.aborted) setMovies((previous) => ({ ...previous, [id]: found }));
       } catch (error) {
         if (!signal.aborted) setFailures((previous) => [...previous, { id, message: error.message }]);
       }
@@ -61,8 +59,8 @@ export function useMovieSearch() {
     setSearchResults([]);
 
     try {
-      const result = await searchMovies(query, 1, signal);
-      if (!signal.aborted) setSearchResults(result.Search || []);
+      const found = await searchMovies(query, signal);
+      if (!signal.aborted) setSearchResults(found);
     } catch (error) {
       if (!signal.aborted) setError(error.message);
     } finally {

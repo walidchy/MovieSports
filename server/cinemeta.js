@@ -28,14 +28,28 @@ function movie(record) {
   };
 }
 
-export async function movieCatalog({ i, s }) {
+// Ready-made lists. Without them a collection would be whatever matches one search word.
+const collections = {
+  trending: 'top',
+  top_rated: 'imdbRating',
+  action: 'top/genre=Action',
+  scifi: 'top/genre=Sci-Fi',
+  comedy: 'top/genre=Comedy',
+  horror: 'top/genre=Horror',
+  animation: 'top/genre=Animation',
+  sport: 'top/genre=Sport',
+};
+export const isCollection = category => Object.hasOwn(collections, category);
+
+export async function movieCatalog({ i, s, category }) {
   const base = 'https://v3-cinemeta.strem.io/';
   if (i) {
     const { meta } = await publicJSON(base + 'meta/movie/' + i + '.json');
     if (!meta?.name) throw new Error('No movie metadata');
     return { ...movie(meta), Response: 'True' };
   }
-  const { metas } = await publicJSON(base + 'catalog/movie/top/search=' + encodeURIComponent(s.trim()) + '.json');
-  const Search = metas.filter(item => item.name && /^tt\d+$/.test(item.id)).map(movie);
+  const list = s ? 'top/search=' + encodeURIComponent(s.trim()) : collections[category];
+  const { metas } = await publicJSON(base + 'catalog/movie/' + list + '.json');
+  const Search = metas.filter(item => item.name && /^tt\d+$/.test(item.id)).slice(0, 40).map(movie);
   return { Search, totalResults: String(Search.length), Response: 'True' };
 }
