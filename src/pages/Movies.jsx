@@ -8,18 +8,10 @@ import MovieCard from '../components/movies/MovieCard';
 import FeaturedCarousel from '../components/movies/FeaturedCarousel';
 import Notice, { Placeholders, Retry } from '../components/common/Notice';
 
-const labels = { trending: 'Popular picks', top_rated: 'Modern classics', action: 'Action', comedy: 'Comedy', horror: 'Horror' };
-const collections = MOVIE_CATEGORIES.map(({ id, title }) => ({ id, title: labels[id] ?? title }));
-const featuredIds = ['tt15239678', 'tt1877830', 'tt0816692', 'tt1375666', 'tt0110912', 'tt0068646', 'tt0111161', 'tt0468569'];
-
+// The spotlight needs wide artwork, so films with a backdrop come first.
 function getSpotlight(movies) {
-  const candidates = new Map(
-    [...(movies.trending || []), ...(movies.top_rated || []), ...(movies.action || [])]
-      .filter(({ imdbID, Poster }) => imdbID && Poster && Poster !== 'N/A')
-      .map((movie) => [movie.imdbID, movie]),
-  );
-  const picks = [...featuredIds.map((id) => candidates.get(id)), ...candidates.values()].filter(Boolean);
-  return [...new Map(picks.map((movie) => [movie.imdbID, movie])).values()];
+  const popular = (movies.trending ?? []).filter(({ imdbID, Poster }) => imdbID && Poster && Poster !== 'N/A');
+  return [...popular.filter(({ Backdrop }) => Backdrop), ...popular.filter(({ Backdrop }) => !Backdrop)];
 }
 
 function MovieGrid({ movies }) {
@@ -31,7 +23,7 @@ export default function Movies() {
   const { searchResults, loading: searchLoading, error, search, clearSearch } = useMovieSearch();
   const [params, setParams] = useSearchParams();
   const activeQuery = params.get('q')?.trim() ?? '';
-  const collection = collections.find(({ id }) => id === params.get('collection'));
+  const collection = MOVIE_CATEGORIES.find(({ id }) => id === params.get('collection'));
   const [query, setQuery] = useState(activeQuery);
   const browse = useRef(null);
 
@@ -61,7 +53,7 @@ export default function Movies() {
   };
 
   const featured = getSpotlight(movies);
-  const availableCollections = collections.filter(({ id }) => movies[id]?.length > 0);
+  const availableCollections = MOVIE_CATEGORIES.filter(({ id }) => movies[id]?.length > 0);
   const selectedMovies = collection ? movies[collection.id] ?? [] : [];
   const selectedFailure = failures.find(({ id }) => id === collection?.id);
   const featuredReady = featured.length > 0 && (movies.trending !== undefined || !loading || failures.some(({ id }) => id === 'trending'));
@@ -88,7 +80,7 @@ export default function Movies() {
           <section ref={browse} className="movie-catalog" tabIndex={-1} aria-label="Browse movies">
             <nav className="chips" aria-label="Movie collections">
               <button type="button" aria-pressed={!collection} onClick={() => selectCollection('')}>All collections</button>
-              {collections.map(({ id, title }) => (
+              {MOVIE_CATEGORIES.map(({ id, title }) => (
                 <button type="button" key={id} aria-pressed={collection?.id === id} onClick={() => selectCollection(id)}>{title}</button>
               ))}
             </nav>

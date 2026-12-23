@@ -20,6 +20,20 @@ test('keyless searches and detail requests return provider records', async t => 
   assert.equal(details.data.Genre, 'Sci-Fi');
 });
 
+test('collections come from ready-made lists, or a search when OMDb is configured', async t => {
+  const asked = [];
+  t.mock.method(globalThis, 'fetch', async url => {
+    asked.push(String(url));
+    return Response.json(String(url).includes('omdbapi') ? { Search: [], Response: 'True' } : { metas: [{ name: 'Rocky', id: 'tt0075148' }, { name: 'No ID' }] });
+  });
+  const { data } = await call('feed=movies&category=sport');
+  assert.deepEqual(data.Search.map(({ Title }) => Title), ['Rocky']);
+  assert.match(asked[0], /catalog\/movie\/top\/genre=Sport\.json$/);
+  await call('feed=movies&category=horror', { OMDB_API_KEY: 'local-test' });
+  assert.equal(new URL(asked[1]).searchParams.get('s'), 'conjuring');
+  assert.equal((await call('feed=movies&category=constructor')).statusCode, 400);
+});
+
 test('keyless schedules preserve home order and hide pregame scores', async t => {
   t.mock.method(globalThis, 'fetch', async url => {
     assert.match(url, /dates=20260310$/);
