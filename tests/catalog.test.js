@@ -35,6 +35,19 @@ test('collections come from ready-made lists, or a search when OMDb is configure
   assert.equal((await call('feed=movies&category=constructor')).statusCode, 400);
 });
 
+test('best rated sorts popular films by rating, once each, and survives a failed list', async t => {
+  t.mock.method(globalThis, 'fetch', async url => {
+    if (url.endsWith('genre=Crime.json')) return new Response(null, { status: 503 });
+    if (url.endsWith('genre=Drama.json')) return Response.json({ metas: [{ name: 'The Godfather', id: 'tt0068646', imdbRating: '9.2' }] });
+    return Response.json({ metas: [
+      { name: 'Not out yet', id: 'tt9999999', imdbRating: '' },
+      { name: 'Dune', id: 'tt1160419', imdbRating: '8.0' },
+    ] });
+  });
+  const { data } = await call('feed=movies&category=top_rated');
+  assert.deepEqual(data.Search.map(({ Title }) => Title), ['The Godfather', 'Dune']);
+});
+
 test('a list may move to a sibling host but never to another domain', async t => {
   let target = 'https://lists.strem.io/sport.json';
   t.mock.method(globalThis, 'fetch', async url => (String(url).startsWith('https://v3-cinemeta')
