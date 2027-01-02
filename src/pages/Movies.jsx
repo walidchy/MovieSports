@@ -6,6 +6,7 @@ import SearchBar from '../components/common/SearchBar';
 import MovieRow from '../components/movies/MovieRow';
 import MovieCard from '../components/movies/MovieCard';
 import FeaturedCarousel from '../components/movies/FeaturedCarousel';
+import FilmPicker from '../components/movies/FilmPicker';
 import Notice, { Placeholders, Retry } from '../components/common/Notice';
 
 // The spotlight needs wide artwork, so films with a backdrop come first.
@@ -62,7 +63,10 @@ export default function Movies() {
     <div className="frame movies">
       <header className="movies-head">
         <h1 className="page-title">What’s on tonight?</h1>
-        <SearchBar value={query} onChange={setQuery} onSearch={handleSearch} placeholder="Search movies by title" />
+        <div className="movies-tools">
+          <SearchBar value={query} onChange={setQuery} onSearch={handleSearch} placeholder="Search movies by title" />
+          <FilmPicker films={collection ? selectedMovies : Object.values(movies).flat()} />
+        </div>
       </header>
 
       {activeQuery ? (

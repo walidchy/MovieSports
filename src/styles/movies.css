@@ -1,6 +1,26 @@
 .movies { padding-block: clamp(1.25rem, 3vw, 2.5rem) 4rem; }
 .movies h2 { font-size: clamp(1.35rem, 2.6vw, 1.9rem); font-stretch: 112%; font-weight: 750; letter-spacing: -0.025em; line-height: 1.15; }
-.movies-head { display: grid; align-items: center; grid-template-columns: minmax(0, 1fr) minmax(0, 26rem); gap: 1rem 2rem; margin-bottom: clamp(1.1rem, 2.4vw, 1.9rem); }
+.movies-head { display: grid; align-items: center; grid-template-columns: minmax(0, 1fr) minmax(0, 34rem); gap: 1rem 2rem; margin-bottom: clamp(1.1rem, 2.4vw, 1.9rem); }
+
+.movies-tools { display: flex; gap: 0.6rem; }
+.movies-tools .search { min-width: 0; flex: 1; }
+.picker { flex-shrink: 0; white-space: nowrap; }
+.picker svg { color: var(--amber); transition: rotate 420ms cubic-bezier(0.3, 1.6, 0.5, 1); }
+.picker:not(:disabled):hover svg { rotate: 180deg; }
+.picker:disabled { color: var(--muted); }
+
+/* The reel: a strip of film that runs through a gate */
+
+.reel { position: relative; overflow: hidden; border-radius: 0.7rem; background: #0b0d11; }
+.reel::before, .reel::after { position: absolute; z-index: 1; right: 0; left: 0; height: 9px; background: repeating-linear-gradient(90deg, var(--raised-2) 0 11px, transparent 11px 22px); content: ''; }
+.reel::before { top: 8px; }
+.reel::after { bottom: 8px; }
+.reel-strip { --frame: clamp(6.5rem, 26vw, 9rem); display: flex; width: max-content; margin-left: 50%; gap: 10px; padding-block: 26px; transform: translateX(calc((var(--stop) + 0.5) * var(--frame) * -1 - var(--stop) * 10px)); animation: reel 3.2s cubic-bezier(0.12, 0.72, 0.16, 1) backwards; }
+@keyframes reel { from { transform: translateX(-50vw); } }
+.reel-strip img { width: var(--frame); border-radius: 0.3rem; aspect-ratio: 2 / 3; background: var(--raised-2); object-fit: cover; transition: box-shadow 200ms, scale 320ms cubic-bezier(0.3, 1.6, 0.5, 1); }
+.reel-strip .chosen { z-index: 1; box-shadow: 0 0 0 4px var(--amber); scale: 1.05; }
+.reel-facts + .button-row .button:disabled { opacity: 0.45; }
+.reel-facts { display: flex; min-height: 1.5em; align-items: center; gap: 0.8rem; font-size: 1.1rem; font-weight: 600; }
 
 /* Spotlight */
 

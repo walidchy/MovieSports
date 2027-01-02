@@ -37,3 +37,18 @@ const sorts = {
 };
 
 export const sortFilms = (films, order) => sorts[order]([...films]);
+
+// A strip of posters for the reel, and the place where it stops. The film shown there is never the
+// one it stopped at last time, and no film stands beside itself.
+export function cutReel(films, last, random = Math.random) {
+  const known = [...new Map(films.filter(({ imdbID }) => imdbID).map((film) => [film.imdbID, film])).values()];
+  if (known.length < 3) return null;
+  const stop = 16;
+  const strip = [];
+  while (strip.length < stop + 4) {
+    const used = [strip.at(-1)?.imdbID, strip.length === stop && last, strip.length === stop + 1 && strip[stop].imdbID];
+    const choice = known.filter(({ imdbID }) => !used.includes(imdbID));
+    strip.push(choice[Math.floor(random() * choice.length)]);
+  }
+  return { strip, stop, film: strip[stop] };
+}

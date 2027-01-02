@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { describeFilms, runtimeMinutes, sortFilms } from '../src/utils/collection.js';
+import { cutReel, describeFilms, runtimeMinutes, sortFilms } from '../src/utils/collection.js';
 import { basketballMatch, daysUntil, footballMatch, raceDate, shiftDate } from '../src/utils/schedule.js';
 
 test('film lengths are read in every form the providers use', () => {
@@ -43,4 +43,17 @@ test('matches keep home first and races without a time keep their day', () => {
   assert.equal(match.state, 'upcoming');
   assert.match(raceDate({ date: '2026-05-24' }), /24/);
   assert.equal(raceDate({}), 'Date TBD');
+});
+
+test('the reel stops at a new film each time and never shows one twice in a row', () => {
+  const films = ['a', 'b', 'c', 'd', 'b'].map((imdbID) => ({ imdbID }));
+  for (let last = 'a', turn = 0; turn < 200; turn += 1) {
+    const { strip, stop, film } = cutReel(films, last);
+    assert.equal(strip[stop], film);
+    assert.notEqual(film.imdbID, last);
+    assert.ok(strip.length > stop + 2, 'films follow the chosen one');
+    strip.forEach(({ imdbID }, index) => assert.notEqual(imdbID, strip[index + 1]?.imdbID));
+    last = film.imdbID;
+  }
+  assert.equal(cutReel(films.slice(0, 2)), null);
 });

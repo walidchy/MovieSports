@@ -8,7 +8,7 @@ A night in, planned in one place: films, football, NBA games and Formula 1. Save
 
 ## What you can do
 
-- **Films.** Browse eight collections, search by title, play a trailer and find similar films.
+- **Films.** Browse eight collections, search by title, play a trailer and find similar films. Nobody agrees on one? **Pick for me** runs a reel of posters and stops at tonight's film.
 - **Football and NBA.** Move through the week and read each match as a ticket. Times follow your time zone.
 - **Formula 1.** See every race on the outline of its real circuit. The driver standings show helmets in team colours and the team standings are a race.
 - **Saved.** Films and tickets share one page. It adds up how long your films last and stays in your browser.
