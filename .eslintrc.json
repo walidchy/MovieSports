@@ -8,6 +8,10 @@
   "rules": {
     "react/jsx-uses-vars": "error",
     "react/jsx-uses-react": "error",
-    "no-unused-vars": ["error", { "args": "none", "caughtErrors": "none" }]
+    "no-unused-vars": ["error", { "args": "none", "caughtErrors": "none" }],
+    "no-restricted-syntax": ["error", {
+      "selector": "CallExpression[callee.name=/^use(Layout)?Effect$/] > ArrowFunctionExpression > :matches(ChainExpression, CallExpression[callee.type='MemberExpression']).body",
+      "message": "React calls what an effect returns. Put the call in braces, so that a promise is not returned."
+    }]
   }
 }

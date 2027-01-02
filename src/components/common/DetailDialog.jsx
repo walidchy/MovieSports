@@ -24,7 +24,8 @@ export default function DetailDialog({ title, subtitle, closeLabel = 'Close deta
   }, []);
 
   // Another film can open in the same dialog. It starts from the top.
-  useEffect(() => scroller.current?.scrollTo(0, 0), [title]);
+  // The braces matter: browsers now answer scrollTo with a promise, and React would call it on the way out.
+  useEffect(() => { scroller.current?.scrollTo(0, 0); }, [title]);
 
   return createPortal(
     <dialog ref={ref} className="sheet-dialog" data-tone={tone} aria-labelledby={titleId}
