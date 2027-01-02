@@ -28,9 +28,9 @@ const readView = (tab) => (tab === 'standings' ? 'drivers' : views[tab] ? tab : 
 export default function Formula1() {
   const [params, setParams] = useSearchParams();
   const view = readView(params.get('tab'));
-  const races = useSeasonFeed('current.json', readRaces, true);
-  const drivers = useSeasonFeed('current/driverstandings.json', readDrivers, view === 'drivers');
-  const teams = useSeasonFeed('current/constructorstandings.json', readTeams, view === 'teams');
+  const races = useSeasonFeed('.json', readRaces, true);
+  const drivers = useSeasonFeed('/driverstandings.json', readDrivers, view === 'drivers');
+  const teams = useSeasonFeed('/constructorstandings.json', readTeams, view === 'teams');
   const feed = { races, drivers, teams }[view];
   const query = params.get('q') || '';
   const now = Date.now();
@@ -76,6 +76,9 @@ export default function Formula1() {
           <Notice action={<button type="button" className="button" onClick={() => setParams({ tab: 'drivers' })}>Final standings</button>}>
             The {races.data[0].season} season is over. The next calendar appears here once it is published.
           </Notice>
+        )}
+        {view !== 'races' && feed.waiting && (
+          <Notice>The {feed.season + 1} championship has not started yet. This is how {feed.season} ended.</Notice>
         )}
         {feed.status === 'loading' ? <Placeholders label="Loading Formula 1" shape="ticket" />
           : feed.status === 'error' ? <Retry onRetry={feed.retry}>{views[view].failure}</Retry>
