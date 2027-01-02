@@ -49,7 +49,7 @@ The React client calls the catalog endpoint on the same origin. The handler in [
 
 ```sh
 npm run lint
-node --test
+npm test
 npm run build
 npm run preview
 ```
